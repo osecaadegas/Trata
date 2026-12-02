@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { CONTACT_EMAIL, CONTACT_EMAIL_LINK, SHOP_ADDRESS, SHOP_MAP_URL, SHOP_MAP_EMBED_URL } from '../lib/site-contact.js';
+import { CONTACT_EMAIL, CONTACT_EMAIL_LINK, SHOP_ADDRESS, SHOP_DIRECTIONS_URL, SHOP_MAP_EMBED_URL } from '../lib/site-contact.js';
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
@@ -268,7 +268,7 @@ const ContactPage = () => {
                           AMI 20736
                         </p>
                         <a
-                          href={SHOP_MAP_URL}
+                          href={SHOP_DIRECTIONS_URL}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 mt-2 text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors"
