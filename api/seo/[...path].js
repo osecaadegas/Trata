@@ -191,7 +191,7 @@ export default async function handler(request) {
       "email": CONTACT_EMAIL,
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Rua Faria Costa, n.º 2 RCDT",
+        "streetAddress": "Rua 1.º de Janeiro, n.º 2",
         "addressLocality": "Ferreiros",
         "addressRegion": "Braga",
         "postalCode": "4700-112",
