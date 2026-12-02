@@ -1,4 +1,5 @@
 import React from 'react';
+import { CONTACT_EMAIL, CONTACT_EMAIL_LINK, SHOP_ADDRESS } from '../lib/site-contact.js';
 
 const PrivacyPolicyPage = () => {
   return (
@@ -24,10 +25,10 @@ const PrivacyPolicyPage = () => {
               1. Responsável pelo Tratamento
             </h2>
             <p className="text-slate-600 leading-relaxed">
-              A TRATA Imobiliária (AMI 20736), com sede no Centro Comercial Galecia R7C, Loja 45, Maximinos, 4700-026 Braga, 
+              A TRATA Imobiliária (AMI 20736), com sede em {SHOP_ADDRESS},
               é a entidade responsável pelo tratamento dos dados pessoais recolhidos através deste website. 
               Para qualquer questão relacionada com a proteção de dados, pode contactar-nos pelo email 
-              <a href="mailto:geral@trata.pt" className="text-emerald-600 hover:underline"> geral@trata.pt</a> ou 
+              <a href={CONTACT_EMAIL_LINK} className="text-emerald-600 hover:underline">{CONTACT_EMAIL}</a> ou
               pelo telefone <a href="tel:+351934101523" className="text-emerald-600 hover:underline"> +351 934 101 523</a>.
             </p>
           </section>
@@ -106,7 +107,7 @@ const PrivacyPolicyPage = () => {
               <li className="flex items-start gap-2"><i className="fa-solid fa-check text-emerald-500 mt-1 text-sm"></i>Retirar o consentimento a qualquer momento</li>
             </ul>
             <p className="text-slate-600 leading-relaxed mt-3">
-              Para exercer estes direitos, contacte-nos em <a href="mailto:geral@trata.pt" className="text-emerald-600 hover:underline">geral@trata.pt</a>.
+              Para exercer estes direitos, contacte-nos em <a href={CONTACT_EMAIL_LINK} className="text-emerald-600 hover:underline">{CONTACT_EMAIL}</a>.
               Tem ainda o direito de apresentar reclamação junto da 
               <strong> CNPD – Comissão Nacional de Proteção de Dados</strong> (www.cnpd.pt).
             </p>

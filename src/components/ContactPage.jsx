@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { CONTACT_EMAIL, CONTACT_EMAIL_LINK, SHOP_ADDRESS, SHOP_MAP_URL, SHOP_MAP_EMBED_URL } from '../lib/site-contact.js';
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
@@ -162,8 +163,8 @@ const ContactPage = () => {
     {
       icon: 'fa-envelope',
       title: 'Email',
-      content: 'geral@trata.pt',
-      link: 'mailto:geral@trata.pt'
+      content: CONTACT_EMAIL,
+      link: CONTACT_EMAIL_LINK
     },
     {
       icon: 'fa-clock',
@@ -244,7 +245,7 @@ const ContactPage = () => {
                 <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden hover:shadow-lg hover:border-emerald-100 transition-all duration-300">
                   <div className="aspect-[2/1] w-full">
                     <iframe
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2984.6847982849847!2d-8.4276!3d41.5503!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDHCsDMzJzAxLjEiTiA4wrAyNSczOS40Ilc!5e0!3m2!1spt-PT!2spt!4v1609459200000!5m2!1spt-PT!2spt"
+                      src={SHOP_MAP_EMBED_URL}
                       width="100%"
                       height="100%"
                       style={{ border: 0 }}
@@ -263,13 +264,11 @@ const ContactPage = () => {
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-slate-900 mb-1">Morada</h3>
                         <p className="text-sm text-slate-500 leading-relaxed">
-                          Centro Comercial Galecia R7C<br />
-                          Rua Comendador Santos da Cunha Nº 589<br />
-                          Loja 45, Maximinos, 4700-026 Braga<br />
+                          {SHOP_ADDRESS}<br />
                           AMI 20736
                         </p>
                         <a
-                          href="https://maps.google.com/?q=GHV9+R3+Braga"
+                          href={SHOP_MAP_URL}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 mt-2 text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors"
@@ -316,7 +315,9 @@ const ContactPage = () => {
                         </div>
                       ) : (
                         <div>
-                          <p className="text-slate-600 leading-relaxed">{info.content}</p>
+                          {(!info.link || info.linkText) && (
+                            <p className="text-slate-600 leading-relaxed">{info.content}</p>
+                          )}
                           {info.link && info.linkText && (
                             <a 
                               href={info.link}
@@ -331,7 +332,7 @@ const ContactPage = () => {
                           {info.link && !info.linkText && (
                             <a 
                               href={info.link}
-                              className="text-emerald-600 hover:text-emerald-700 transition-colors"
+                              className="break-words text-emerald-600 hover:text-emerald-700 transition-colors"
                             >
                               {info.content}
                             </a>

@@ -39,7 +39,7 @@ const locationData = {
       },
       {
         heading: 'Imóveis Disponíveis em Maximinos',
-        text: 'A TRATA Imobiliária, com escritório em Maximinos no Centro Comercial Galecia, conhece bem a freguesia e pode ajudá-lo a encontrar o imóvel perfeito nesta zona. Consulte abaixo os imóveis atualmente disponíveis.'
+        text: 'A TRATA Imobiliária conhece bem Maximinos e pode ajudá-lo a encontrar o imóvel perfeito nesta zona. Consulte abaixo os imóveis atualmente disponíveis.'
       }
     ],
     filterLocation: 'Maximinos'

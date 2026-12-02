@@ -1,4 +1,5 @@
 import React from 'react';
+import { CONTACT_EMAIL, CONTACT_EMAIL_LINK } from '../lib/site-contact.js';
 
 const SecurityPage = () => {
   return (
@@ -156,11 +157,11 @@ const SecurityPage = () => {
             contacte de forma responsável. Levamos todas as comunicações de segurança a sério.
           </p>
           <a
-            href="mailto:geral@trata.pt"
+            href={CONTACT_EMAIL_LINK}
             className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-500 text-white font-semibold rounded-xl hover:bg-emerald-600 transition-colors"
           >
             <i className="fa-solid fa-envelope"></i>
-            geral@trata.pt
+            {CONTACT_EMAIL}
           </a>
         </div>
       </div>

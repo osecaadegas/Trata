@@ -1,6 +1,8 @@
 // Lightweight SEO head manager — updates document.title, meta tags, and JSON-LD
 // No external dependencies (replaces react-helmet)
 
+import { CONTACT_EMAIL, SHOP_ADDRESS } from './site-contact.js';
+
 const SITE_URL = 'https://www.trataimobiliaria.pt';
 
 export function updateSeoMeta({ title, description, keywords, canonical, ogImage, jsonLd }) {
@@ -83,19 +85,14 @@ export const PAGE_SEO = {
       "image": `${SITE_URL}/trata.png`,
       "description": "Imobiliária de confiança em Braga. Compra, venda e valorização de imóveis.",
       "telephone": "+351934101523",
-      "email": "geral@trata.pt",
+      "email": CONTACT_EMAIL,
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Centro Comercial Galecia R7C, Loja 45",
-        "addressLocality": "Braga",
+        "streetAddress": "Rua Faria Costa, n.º 2 RCDT",
+        "addressLocality": "Ferreiros",
         "addressRegion": "Braga",
-        "postalCode": "4700-026",
+        "postalCode": "4700-112",
         "addressCountry": "PT"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": "41.5518",
-        "longitude": "-8.4229"
       },
       "areaServed": { "@type": "City", "name": "Braga" },
       "priceRange": "€€",
@@ -117,8 +114,8 @@ export const PAGE_SEO = {
   },
   contactos: {
     title: 'Contactos | TRATA Imobiliária Braga',
-    description: 'Entre em contacto. Centro Comercial Galecia R7C, Loja 45, Maximinos, Braga. Tel: +351 934 101 523.',
-    keywords: 'contacto imobiliária braga, TRATA contacto, imobiliária maximinos'
+    description: `Entre em contacto. ${SHOP_ADDRESS}. Tel: +351 934 101 523.`,
+    keywords: 'contacto imobiliária braga, TRATA contacto, imobiliária ferreiros'
   },
   sobre: {
     title: 'Sobre Nós | TRATA Imobiliária',

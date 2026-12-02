@@ -1,4 +1,5 @@
 import React from 'react';
+import { CONTACT_EMAIL, CONTACT_EMAIL_LINK } from '../lib/site-contact.js';
 
 const CookiesPage = () => {
   return (
@@ -141,7 +142,7 @@ const CookiesPage = () => {
             </h2>
             <p className="text-slate-600 leading-relaxed">
               Para questões sobre a nossa política de cookies, contacte-nos em 
-              <a href="mailto:geral@trata.pt" className="text-emerald-600 hover:underline"> geral@trata.pt</a>.
+              <a href={CONTACT_EMAIL_LINK} className="text-emerald-600 hover:underline">{CONTACT_EMAIL}</a>.
             </p>
           </section>
         </div>

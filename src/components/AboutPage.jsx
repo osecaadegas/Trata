@@ -1,4 +1,5 @@
 import React from 'react';
+import { CONTACT_EMAIL, CONTACT_EMAIL_LINK, SHOP_ADDRESS, SHOP_MAP_EMBED_URL } from '../lib/site-contact.js';
 
 const AboutPage = () => {
   return (
@@ -124,7 +125,7 @@ const AboutPage = () => {
                 </div>
                 <div>
                   <p className="font-semibold text-slate-900">Morada</p>
-                  <p className="text-slate-600">Centro Comercial Galecia R7C, Loja 45, Maximinos, 4700-026 Braga</p>
+                  <p className="text-slate-600">{SHOP_ADDRESS}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -142,7 +143,7 @@ const AboutPage = () => {
                 </div>
                 <div>
                   <p className="font-semibold text-slate-900">Email</p>
-                  <a href="mailto:geral@trata.pt" className="text-emerald-600 hover:underline">geral@trata.pt</a>
+                  <a href={CONTACT_EMAIL_LINK} className="text-emerald-600 hover:underline">{CONTACT_EMAIL}</a>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -157,7 +158,7 @@ const AboutPage = () => {
             </div>
             <div className="rounded-xl overflow-hidden border border-gray-200 h-64">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2984.5!2d-8.4265!3d41.5495!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDHCsDMyJzU4LjIiTiA4wrAyNSczNS40Ilc!5e0!3m2!1spt-PT!2spt!4v1"
+                src={SHOP_MAP_EMBED_URL}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

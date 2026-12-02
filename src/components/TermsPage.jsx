@@ -1,4 +1,5 @@
 import React from 'react';
+import { CONTACT_EMAIL, CONTACT_EMAIL_LINK, SHOP_ADDRESS } from '../lib/site-contact.js';
 
 const TermsPage = () => {
   return (
@@ -37,8 +38,8 @@ const TermsPage = () => {
               2. Identificação da Entidade
             </h2>
             <p className="text-slate-600 leading-relaxed">
-              A TRATA Imobiliária (AMI 20736) tem sede no Centro Comercial Galecia R7C, Loja 45, Maximinos, 4700-026 Braga, Portugal. 
-              Contactos: email <a href="mailto:geral@trata.pt" className="text-emerald-600 hover:underline">geral@trata.pt</a>, 
+              A TRATA Imobiliária (AMI 20736) tem sede em {SHOP_ADDRESS}, Portugal.
+              Contactos: email <a href={CONTACT_EMAIL_LINK} className="text-emerald-600 hover:underline">{CONTACT_EMAIL}</a>,
               telefone <a href="tel:+351934101523" className="text-emerald-600 hover:underline">+351 934 101 523</a>.
             </p>
           </section>

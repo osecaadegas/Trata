@@ -1,4 +1,5 @@
 import React from 'react';
+import { CONTACT_EMAIL, CONTACT_EMAIL_LINK, SHOP_ADDRESS, SHOP_MAP_URL } from '../lib/site-contact.js';
 
 const Footer = () => {
   return (
@@ -64,12 +65,12 @@ const Footer = () => {
             </li>
             <li className="flex items-start">
               <i className="fa-solid fa-envelope mr-3 text-emerald-500 mt-1"></i>
-              <a href="mailto:geral@trata.pt" className="hover:text-emerald-500 transition-colors">geral@trata.pt</a>
+              <a href={CONTACT_EMAIL_LINK} className="min-w-0 break-words hover:text-emerald-500 transition-colors">{CONTACT_EMAIL}</a>
             </li>
             <li className="flex items-start">
               <i className="fa-solid fa-location-dot mr-3 text-emerald-500 mt-1"></i>
-              <a href="https://maps.google.com/?q=GHV9+R3+Braga" target="_blank" rel="noopener noreferrer" className="hover:text-emerald-500 transition-colors">
-                Centro Comercial Galecia R7C,<br />Loja 45, Maximinos, 4700-026 Braga
+              <a href={SHOP_MAP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-500 transition-colors">
+                {SHOP_ADDRESS}
               </a>
             </li>
             <li className="flex items-start">
