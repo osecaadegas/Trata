@@ -170,7 +170,7 @@ const ContactPage = () => {
       icon: 'fa-clock',
       title: 'Horário de Funcionamento',
       content: 'Segunda a Sexta',
-      schedule: ['08:00 - 12:00', '13:00 - 18:00']
+      schedule: ['08:00 - 19:00']
     }
   ];
 

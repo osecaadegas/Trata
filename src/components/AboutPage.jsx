@@ -152,7 +152,7 @@ const AboutPage = () => {
                 </div>
                 <div>
                   <p className="font-semibold text-slate-900">Horário</p>
-                  <p className="text-slate-600">Seg - Sex: 8h-12h, 13h-18h</p>
+                  <p className="text-slate-600">Seg - Sex: 08h–19h</p>
                 </div>
               </div>
             </div>

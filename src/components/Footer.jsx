@@ -75,7 +75,7 @@ const Footer = () => {
             </li>
             <li className="flex items-start">
               <i className="fa-solid fa-clock mr-3 text-emerald-500 mt-1"></i>
-              <span>Seg - Sex: 8h-12h, 13h-18h</span>
+              <span>Seg - Sex: 08h–19h</span>
             </li>
           </ul>
         </div>
