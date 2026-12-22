@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
+const CrmApp = lazy(() => import('./crm/CrmApp'));
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -90,6 +91,7 @@ function App() {
 
     // Intercept internal link clicks for SPA navigation
     const handleClick = (e) => {
+      if (e.defaultPrevented) return;
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target.closest('a');
       if (!link) return;
@@ -102,7 +104,7 @@ function App() {
         if (href !== window.location.pathname + window.location.search) {
           history.pushState(null, '', href);
         }
-        handleNavigation();
+        window.dispatchEvent(new PopStateEvent('popstate'));
       }
     };
 
@@ -130,6 +132,7 @@ function App() {
   }, [currentPage]);
 
   const renderPage = () => {
+    if (currentPage === 'crm' || currentPage.startsWith('crm/')) return <Suspense fallback={<div className="p-10 text-center">A carregar CRM…</div>}><CrmApp /></Suspense>;
     switch (currentPage) {
       case 'user-management':
         return <UserManagement />;
@@ -253,9 +256,9 @@ function App() {
   return (
     <AuthProvider>
       <div className="text-slate-800">
-        <Navbar />
+        {!(currentPage === 'crm' || currentPage.startsWith('crm/')) && <Navbar />}
         {renderPage()}
-        <WhatsAppButton />
+        {!(currentPage === 'crm' || currentPage.startsWith('crm/')) && <WhatsAppButton />}
         <CookieBanner />
       </div>
     </AuthProvider>

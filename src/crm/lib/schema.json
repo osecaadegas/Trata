@@ -1,0 +1,1872 @@
+{
+  "users": {
+    "table": "crm_users",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "name": {
+        "name": "name",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "email": {
+        "name": "email",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": true,
+        "now": false,
+        "random": false
+      },
+      "phone": {
+        "name": "phone",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "role": {
+        "name": "role",
+        "kind": "enum",
+        "values": ["admin", "diretor", "consultor", "marketing", "assistente"],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "consultor",
+        "now": false,
+        "random": false
+      },
+      "languages": {
+        "name": "languages",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "avatarColor": {
+        "name": "avatar_color",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "#7cfa27",
+        "now": false,
+        "random": false
+      },
+      "commissionRate": {
+        "name": "commission_rate",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "50",
+        "now": false,
+        "random": false
+      },
+      "monthlyTarget": {
+        "name": "monthly_target",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "0",
+        "now": false,
+        "random": false
+      },
+      "amiLicense": {
+        "name": "ami_license",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "active": {
+        "name": "active",
+        "kind": "boolean",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": true,
+        "now": false,
+        "random": false
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "contacts": {
+    "table": "crm_contacts",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "name": {
+        "name": "name",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "email": {
+        "name": "email",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "phone": {
+        "name": "phone",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "nationality": {
+        "name": "nationality",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "type": {
+        "name": "type",
+        "kind": "enum",
+        "values": [
+          "comprador",
+          "vendedor",
+          "arrendatario",
+          "senhorio",
+          "investidor",
+          "parceiro"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "comprador",
+        "now": false,
+        "random": false
+      },
+      "status": {
+        "name": "status",
+        "kind": "enum",
+        "values": [
+          "novo",
+          "contactado",
+          "qualificado",
+          "em_negociacao",
+          "cliente",
+          "perdido",
+          "inativo"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "novo",
+        "now": false,
+        "random": false
+      },
+      "source": {
+        "name": "source",
+        "kind": "enum",
+        "values": [
+          "website",
+          "idealista",
+          "imovirtual",
+          "supercasa",
+          "facebook",
+          "instagram",
+          "google",
+          "telefone",
+          "referencia",
+          "porta_fria",
+          "evento",
+          "outro"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "website",
+        "now": false,
+        "random": false
+      },
+      "score": {
+        "name": "score",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 0
+      },
+      "budgetMin": {
+        "name": "budget_min",
+        "kind": "numeric",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "budgetMax": {
+        "name": "budget_max",
+        "kind": "numeric",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "propertyType": {
+        "name": "property_type",
+        "kind": "enum",
+        "values": [
+          "moradia",
+          "apartamento",
+          "terreno",
+          "quinta",
+          "loja",
+          "escritorio",
+          "armazem",
+          "predio",
+          "garagem",
+          "imovel_negocio"
+        ],
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "preferredLocation": {
+        "name": "preferred_location",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "preferredDistrict": {
+        "name": "preferred_district",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "bedroomsNeeded": {
+        "name": "bedrooms_needed",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "financing": {
+        "name": "financing",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "notes": {
+        "name": "notes",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "tags": {
+        "name": "tags",
+        "kind": "jsonb",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": [],
+        "now": false,
+        "random": false
+      },
+      "assignedTo": {
+        "name": "assigned_to",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "campaignId": {
+        "name": "campaign_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "gdprConsent": {
+        "name": "gdpr_consent",
+        "kind": "boolean",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": false,
+        "now": false,
+        "random": false
+      },
+      "lastContactAt": {
+        "name": "last_contact_at",
+        "kind": "timestamp",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      },
+      "updatedAt": {
+        "name": "updated_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "properties": {
+    "table": "crm_properties",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "reference": {
+        "name": "reference",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": true,
+        "now": false,
+        "random": false
+      },
+      "title": {
+        "name": "title",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "type": {
+        "name": "type",
+        "kind": "enum",
+        "values": [
+          "moradia",
+          "apartamento",
+          "terreno",
+          "quinta",
+          "loja",
+          "escritorio",
+          "armazem",
+          "predio",
+          "garagem",
+          "imovel_negocio"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "moradia",
+        "now": false,
+        "random": false
+      },
+      "business": {
+        "name": "business",
+        "kind": "enum",
+        "values": ["venda", "arrendamento", "trespasse", "cedencia"],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "venda",
+        "now": false,
+        "random": false
+      },
+      "status": {
+        "name": "status",
+        "kind": "enum",
+        "values": [
+          "angariacao",
+          "ativo",
+          "reservado",
+          "vendido",
+          "arrendado",
+          "suspenso",
+          "exclusivo"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "ativo",
+        "now": false,
+        "random": false
+      },
+      "price": {
+        "name": "price",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "0",
+        "now": false,
+        "random": false
+      },
+      "negotiable": {
+        "name": "negotiable",
+        "kind": "boolean",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": true,
+        "now": false,
+        "random": false
+      },
+      "area": {
+        "name": "area",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "plotArea": {
+        "name": "plot_area",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "bedrooms": {
+        "name": "bedrooms",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "bathrooms": {
+        "name": "bathrooms",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "yearBuilt": {
+        "name": "year_built",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "energyRating": {
+        "name": "energy_rating",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "address": {
+        "name": "address",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "parish": {
+        "name": "parish",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "municipality": {
+        "name": "municipality",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "district": {
+        "name": "district",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "description": {
+        "name": "description",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "features": {
+        "name": "features",
+        "kind": "jsonb",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": [],
+        "now": false,
+        "random": false
+      },
+      "photos": {
+        "name": "photos",
+        "kind": "jsonb",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": [],
+        "now": false,
+        "random": false
+      },
+      "ownerContactId": {
+        "name": "owner_contact_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "contacts",
+        "onDelete": "set null"
+      },
+      "agentId": {
+        "name": "agent_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "exclusivity": {
+        "name": "exclusivity",
+        "kind": "boolean",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": false,
+        "now": false,
+        "random": false
+      },
+      "commissionPercent": {
+        "name": "commission_percent",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "5",
+        "now": false,
+        "random": false
+      },
+      "views": {
+        "name": "views",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 0
+      },
+      "listedAt": {
+        "name": "listed_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      },
+      "updatedAt": {
+        "name": "updated_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "deals": {
+    "table": "crm_deals",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "title": {
+        "name": "title",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "contactId": {
+        "name": "contact_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "contacts",
+        "onDelete": "cascade"
+      },
+      "propertyId": {
+        "name": "property_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "properties",
+        "onDelete": "set null"
+      },
+      "agentId": {
+        "name": "agent_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "stage": {
+        "name": "stage",
+        "kind": "enum",
+        "values": [
+          "novo",
+          "qualificado",
+          "visita",
+          "proposta",
+          "cpcv",
+          "escritura",
+          "ganho",
+          "perdido"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "novo",
+        "now": false,
+        "random": false
+      },
+      "amount": {
+        "name": "amount",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "0",
+        "now": false,
+        "random": false
+      },
+      "commissionPercent": {
+        "name": "commission_percent",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "5",
+        "now": false,
+        "random": false
+      },
+      "probability": {
+        "name": "probability",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 20
+      },
+      "expectedCloseDate": {
+        "name": "expected_close_date",
+        "kind": "date",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "closedAt": {
+        "name": "closed_at",
+        "kind": "timestamp",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "lostReason": {
+        "name": "lost_reason",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "notes": {
+        "name": "notes",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "position": {
+        "name": "position",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 0
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      },
+      "updatedAt": {
+        "name": "updated_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "activities": {
+    "table": "crm_activities",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "type": {
+        "name": "type",
+        "kind": "enum",
+        "values": [
+          "tarefa",
+          "chamada",
+          "email",
+          "reuniao",
+          "visita",
+          "whatsapp",
+          "follow_up"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "tarefa",
+        "now": false,
+        "random": false
+      },
+      "title": {
+        "name": "title",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "description": {
+        "name": "description",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "status": {
+        "name": "status",
+        "kind": "enum",
+        "values": ["pendente", "em_curso", "concluida", "cancelada"],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "pendente",
+        "now": false,
+        "random": false
+      },
+      "priority": {
+        "name": "priority",
+        "kind": "enum",
+        "values": ["baixa", "media", "alta", "urgente"],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "media",
+        "now": false,
+        "random": false
+      },
+      "dueAt": {
+        "name": "due_at",
+        "kind": "timestamp",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "completedAt": {
+        "name": "completed_at",
+        "kind": "timestamp",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "contactId": {
+        "name": "contact_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "contacts",
+        "onDelete": "cascade"
+      },
+      "propertyId": {
+        "name": "property_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "properties",
+        "onDelete": "set null"
+      },
+      "dealId": {
+        "name": "deal_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "deals",
+        "onDelete": "cascade"
+      },
+      "userId": {
+        "name": "user_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "visits": {
+    "table": "crm_visits",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "propertyId": {
+        "name": "property_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "properties",
+        "onDelete": "cascade"
+      },
+      "contactId": {
+        "name": "contact_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "contacts",
+        "onDelete": "cascade"
+      },
+      "dealId": {
+        "name": "deal_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "deals",
+        "onDelete": "set null"
+      },
+      "agentId": {
+        "name": "agent_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "scheduledAt": {
+        "name": "scheduled_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "durationMinutes": {
+        "name": "duration_minutes",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 45
+      },
+      "status": {
+        "name": "status",
+        "kind": "enum",
+        "values": [
+          "agendada",
+          "confirmada",
+          "realizada",
+          "no_show",
+          "cancelada",
+          "reagendada"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "agendada",
+        "now": false,
+        "random": false
+      },
+      "meetingPoint": {
+        "name": "meeting_point",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "feedback": {
+        "name": "feedback",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "rating": {
+        "name": "rating",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "result": {
+        "name": "result",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "communications": {
+    "table": "crm_communications",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "contactId": {
+        "name": "contact_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "contacts",
+        "onDelete": "cascade"
+      },
+      "dealId": {
+        "name": "deal_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "deals",
+        "onDelete": "set null"
+      },
+      "propertyId": {
+        "name": "property_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "properties",
+        "onDelete": "set null"
+      },
+      "userId": {
+        "name": "user_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "channel": {
+        "name": "channel",
+        "kind": "enum",
+        "values": [
+          "email",
+          "telefone",
+          "whatsapp",
+          "sms",
+          "reuniao",
+          "presencial",
+          "portal"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "email",
+        "now": false,
+        "random": false
+      },
+      "direction": {
+        "name": "direction",
+        "kind": "enum",
+        "values": ["entrada", "saida"],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "saida",
+        "now": false,
+        "random": false
+      },
+      "subject": {
+        "name": "subject",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "body": {
+        "name": "body",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "at": {
+        "name": "at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      },
+      "campaignId": {
+        "name": "campaign_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      }
+    }
+  },
+  "documents": {
+    "table": "crm_documents",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "name": {
+        "name": "name",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "type": {
+        "name": "type",
+        "kind": "enum",
+        "values": [
+          "contrato_mediacao",
+          "cpcv",
+          "escritura",
+          "caderneta_predial",
+          "certidao_permanente",
+          "avaliacao",
+          "fotografias",
+          "planta",
+          "identificacao",
+          "comprovativo",
+          "outro"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "outro",
+        "now": false,
+        "random": false
+      },
+      "entityType": {
+        "name": "entity_type",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "negocio",
+        "now": false,
+        "random": false
+      },
+      "entityId": {
+        "name": "entity_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "url": {
+        "name": "url",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "sizeKb": {
+        "name": "size_kb",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "status": {
+        "name": "status",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "valido",
+        "now": false,
+        "random": false
+      },
+      "expiresAt": {
+        "name": "expires_at",
+        "kind": "date",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "uploadedBy": {
+        "name": "uploaded_by",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "campaigns": {
+    "table": "crm_campaigns",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "name": {
+        "name": "name",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "channel": {
+        "name": "channel",
+        "kind": "enum",
+        "values": [
+          "email",
+          "telefone",
+          "whatsapp",
+          "sms",
+          "reuniao",
+          "presencial",
+          "portal"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "email",
+        "now": false,
+        "random": false
+      },
+      "platform": {
+        "name": "platform",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "status": {
+        "name": "status",
+        "kind": "enum",
+        "values": ["rascunho", "ativa", "pausada", "concluida", "cancelada"],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "rascunho",
+        "now": false,
+        "random": false
+      },
+      "description": {
+        "name": "description",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "budget": {
+        "name": "budget",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "0",
+        "now": false,
+        "random": false
+      },
+      "spent": {
+        "name": "spent",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "0",
+        "now": false,
+        "random": false
+      },
+      "leadsGenerated": {
+        "name": "leads_generated",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 0
+      },
+      "dealsGenerated": {
+        "name": "deals_generated",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 0
+      },
+      "revenue": {
+        "name": "revenue",
+        "kind": "numeric",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "0",
+        "now": false,
+        "random": false
+      },
+      "startDate": {
+        "name": "start_date",
+        "kind": "date",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "endDate": {
+        "name": "end_date",
+        "kind": "date",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "audience": {
+        "name": "audience",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 0
+      },
+      "createdBy": {
+        "name": "created_by",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "valuations": {
+    "table": "crm_valuations",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "contactId": {
+        "name": "contact_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "contacts",
+        "onDelete": "set null"
+      },
+      "propertyId": {
+        "name": "property_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "properties",
+        "onDelete": "set null"
+      },
+      "agentId": {
+        "name": "agent_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "set null"
+      },
+      "requestAddress": {
+        "name": "request_address",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "requestType": {
+        "name": "request_type",
+        "kind": "enum",
+        "values": [
+          "moradia",
+          "apartamento",
+          "terreno",
+          "quinta",
+          "loja",
+          "escritorio",
+          "armazem",
+          "predio",
+          "garagem",
+          "imovel_negocio"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "moradia",
+        "now": false,
+        "random": false
+      },
+      "requestArea": {
+        "name": "request_area",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "requestBedrooms": {
+        "name": "request_bedrooms",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "requestMessage": {
+        "name": "request_message",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "status": {
+        "name": "status",
+        "kind": "enum",
+        "values": [
+          "recebido",
+          "em_analise",
+          "visita_marcada",
+          "concluida",
+          "enviada",
+          "recusada"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "recebido",
+        "now": false,
+        "random": false
+      },
+      "valueMin": {
+        "name": "value_min",
+        "kind": "numeric",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "valueMax": {
+        "name": "value_max",
+        "kind": "numeric",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "reportNotes": {
+        "name": "report_notes",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "responseHours": {
+        "name": "response_hours",
+        "kind": "integer",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "requestedAt": {
+        "name": "requested_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      },
+      "completedAt": {
+        "name": "completed_at",
+        "kind": "timestamp",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      }
+    }
+  },
+  "notifications": {
+    "table": "crm_notifications",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "userId": {
+        "name": "user_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "ref": "users",
+        "onDelete": "cascade"
+      },
+      "type": {
+        "name": "type",
+        "kind": "enum",
+        "values": [
+          "lead",
+          "visita",
+          "negocio",
+          "tarefa",
+          "documento",
+          "sistema",
+          "avaliacao"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": "sistema",
+        "now": false,
+        "random": false
+      },
+      "title": {
+        "name": "title",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "message": {
+        "name": "message",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "link": {
+        "name": "link",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "read": {
+        "name": "read",
+        "kind": "boolean",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "default": false,
+        "now": false,
+        "random": false
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  },
+  "settings": {
+    "table": "crm_settings",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "key": {
+        "name": "key",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": true,
+        "now": false,
+        "random": false
+      },
+      "value": {
+        "name": "value",
+        "kind": "jsonb",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "updatedAt": {
+        "name": "updated_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
+  }
+}

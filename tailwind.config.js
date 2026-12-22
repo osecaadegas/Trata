@@ -8,6 +8,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        ...{"base":"#0c1222","main":"#0f172a","card":"#1a2332","elevated":"#1e293b","input":"#162032","surface":"#243044","line":"#2a3a4e","line-subtle":"#1f3044","line-strong":"#3b5068","accent":"#7cfa27","accent-hover":"#6de01f","accent-deep":"#57b318","accent-dark":"#448a14","accent-darker":"#376d14","accent-soft":"#f0fde4","accent-mist":"#ddfbbb","teal":"#14b8a6","teal-deep":"#0d9488","t1":"#f1f5f9","t2":"#cbd5e1","t3":"#94a3b8","t4":"#64748b","t5":"#475569","danger":"#ef4444","warn":"#f59e0b","info":"#3b82f6","violet":"#a855f7"},
         'green-accent': '#7cfa27',
         // Override emerald with custom green #7cfa27
         'emerald': {
