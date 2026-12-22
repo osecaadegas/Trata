@@ -1,0 +1,241 @@
+/* ============================================================
+   TRATA Imobiliária — Design System (extraído de trataimobiliaria.pt)
+   ============================================================ */
+.crm-workspace {
+  --color-base: #0c1222;
+  --color-main: #0f172a;
+  --color-card: #1a2332;
+  --color-elevated: #1e293b;
+  --color-input: #162032;
+  --color-surface: #243044;
+
+  --color-line: #2a3a4e;
+  --color-line-subtle: #1f3044;
+  --color-line-strong: #3b5068;
+
+  --color-accent: #7cfa27;
+  --color-accent-hover: #6de01f;
+  --color-accent-deep: #57b318;
+  --color-accent-dark: #448a14;
+  --color-accent-darker: #376d14;
+  --color-accent-soft: #f0fde4;
+  --color-accent-mist: #ddfbbb;
+
+  --color-teal: #14b8a6;
+  --color-teal-deep: #0d9488;
+
+  --color-t1: #f1f5f9;
+  --color-t2: #cbd5e1;
+  --color-t3: #94a3b8;
+  --color-t4: #64748b;
+  --color-t5: #475569;
+
+  --color-danger: #ef4444;
+  --color-warn: #f59e0b;
+  --color-info: #3b82f6;
+  --color-violet: #a855f7;
+
+  --font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --shadow-card:
+    0 4px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --shadow-md2: 0 4px 12px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.25);
+  --shadow-lg2: 0 10px 30px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.2);
+  --shadow-accent: 0 4px 14px rgba(87, 179, 24, 0.25);
+}
+
+.crm-workspace {
+  color-scheme: dark;
+}
+
+.crm-workspace {
+  font-family: var(--font-sans);
+  background-color: var(--color-main);
+  background-image:
+    radial-gradient(
+      1100px 520px at 8% -10%,
+      rgba(124, 250, 39, 0.07),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 500px at 100% 0%,
+      rgba(20, 184, 166, 0.06),
+      transparent 55%
+    ),
+    linear-gradient(to bottom right, #080e1c, #0c1222, rgba(5, 50, 20, 0.3));
+  background-attachment: fixed;
+  color: var(--color-t1);
+  -webkit-font-smoothing: antialiased;
+}
+
+.crm-workspace * {
+  border-color: var(--color-line);
+}
+
+.crm-workspace ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.crm-workspace ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.crm-workspace ::-webkit-scrollbar-thumb {
+  background: #2a3a4e;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.crm-workspace ::-webkit-scrollbar-thumb:hover {
+  background: #3b5068;
+  background-clip: content-box;
+}
+
+/* ---------------------------------------------------------- components */
+
+.crm-workspace .card {
+  background: linear-gradient(
+    to bottom right,
+    rgba(26, 35, 50, 0.95),
+    rgba(15, 23, 42, 0.9)
+  );
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.crm-workspace .card-hover {
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.crm-workspace .card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(124, 250, 39, 0.35);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(124, 250, 39, 0.12);
+}
+
+.crm-workspace .btn-primary {
+  background-image: linear-gradient(to right, #6de01f, #57b318);
+  color: #06210a;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-accent);
+  transition: all 0.15s ease;
+}
+.crm-workspace .btn-primary:hover {
+  background-image: linear-gradient(to right, #7cfa27, #6de01f);
+  box-shadow: 0 6px 20px rgba(124, 250, 39, 0.4);
+}
+
+.crm-workspace .btn-ghost {
+  background: var(--color-elevated);
+  border: 1px solid var(--color-line);
+  color: var(--color-t2);
+  border-radius: 0.75rem;
+  transition: all 0.15s ease;
+}
+.crm-workspace .btn-ghost:hover {
+  border-color: rgba(124, 250, 39, 0.4);
+  color: var(--color-t1);
+  background: var(--color-surface);
+}
+
+.crm-workspace .field {
+  background: var(--color-input);
+  border: 1px solid var(--color-line);
+  border-radius: 0.65rem;
+  color: var(--color-t1);
+  font-size: 0.875rem;
+  padding: 0.55rem 0.75rem;
+  width: 100%;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.crm-workspace .field:focus {
+  border-color: rgba(124, 250, 39, 0.55);
+  box-shadow: 0 0 0 3px rgba(124, 250, 39, 0.12);
+}
+.crm-workspace .field::placeholder {
+  color: var(--color-t5);
+}
+.crm-workspace select.field option {
+  background: #162032;
+  color: #f1f5f9;
+}
+
+.crm-workspace .label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-t4);
+  margin-bottom: 0.3rem;
+}
+
+.crm-workspace .table-row:hover {
+  background: rgba(124, 250, 39, 0.04);
+}
+
+.crm-workspace .accent-text {
+  color: var(--color-accent);
+}
+
+.crm-workspace .glow-ring {
+  box-shadow:
+    0 0 0 1px rgba(124, 250, 39, 0.18),
+    0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.crm-workspace .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.crm-workspace .no-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.crm-workspace .animate-fade-up {
+  animation: fadeUp 0.28s ease both;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.crm-workspace .pulse-dot {
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+
+.crm-workspace {
+  min-height: 100vh;
+  color-scheme: dark;
+}
+.crm-workspace a {
+  text-decoration: none;
+}
+.crm-workspace button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

@@ -73,3 +73,8 @@ trata/
 - Contact forms
 - Smooth animations and transitions
 - Mobile-friendly navigation
+
+## CRM Trata
+
+CRM interno integrado em /crm, com dados e automatismos no Supabase. Consultar [documentação da integração](docs/CRM_INTEGRATION.md) para acesso, testes, migração aplicada e publicação.
+

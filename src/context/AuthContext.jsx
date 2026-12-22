@@ -82,11 +82,8 @@ export const AuthProvider = ({ children }) => {
       picture: authUser.user_metadata?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(authUser.email)}`
     });
     
-    // Restore role from localStorage first (instant)
-    const storedRole = localStorage.getItem('trata-user-role');
-    if (storedRole) {
-      setUserRole(storedRole);
-    }
+    // Keep permissions conservative while the database role is loading.
+    setUserRole('user');
     setLoading(false);
 
     // Then fetch role from database (background, with timeout)

@@ -24,6 +24,8 @@ const ContactPage = () => {
   const [focusedField, setFocusedField] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [privacyConsent, setPrivacyConsent] = useState(false);
 
   // Close seller dropdown on outside click
   useEffect(() => {
@@ -99,13 +101,16 @@ const ContactPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setSubmitError('');
     
     try {
       // Try to save to Supabase
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-      if (supabaseUrl && supabaseKey && !supabaseUrl.includes('your-project')) {
+      if (!supabaseUrl || !supabaseKey || supabaseUrl.includes('your-project')) throw new Error('O formulário está temporariamente indisponível. Contacte-nos por telefone ou e-mail.');
+      if (!privacyConsent) throw new Error('É necessário aceitar o tratamento dos dados para respondermos ao pedido.');
+      {
         const response = await fetch(
           `${supabaseUrl}/rest/v1/messages`,
           {
@@ -124,18 +129,19 @@ const ContactPage = () => {
               message: formData.subject === 'avaliacao'
                 ? `${formData.message}\n\n--- Dados de Avaliação ---\nRua: ${avaliacaoData.rua}\nLocalidade: ${avaliacaoData.localidade}\nÁrea: ${avaliacaoData.area} m²\nTipo: ${avaliacaoData.propertyType}\nClassificação Energética: ${avaliacaoData.energyClass}\nExtras: ${avaliacaoData.extras.join(', ') || 'Nenhum'}\nVendedor: ${sellers.find(s => s.id === avaliacaoData.sellerId)?.name || 'Não selecionado'}`
                 : formData.message,
-              status: 'unread'
+              status: 'unread',
+              privacy_consent: privacyConsent,
+              valuation_details: formData.subject === 'avaliacao' ? avaliacaoData : null
             })
           }
         );
 
         if (!response.ok) {
-          console.error('Failed to save message to database');
+          throw new Error('Não foi possível enviar o pedido. Tente novamente ou contacte-nos por telefone.');
         }
       }
       
-      // Simulate delay for UX
-      await new Promise(resolve => setTimeout(resolve, 500));
+
       
       setIsSubmitting(false);
       setSubmitSuccess(true);
@@ -146,9 +152,8 @@ const ContactPage = () => {
     } catch (error) {
       console.error('Error submitting form:', error);
       setIsSubmitting(false);
-      setSubmitSuccess(true); // Still show success to user
-      setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
-      setAvaliacaoData({ rua: '', localidade: '', area: '', propertyType: '', energyClass: '', sellerId: '', extras: [] });
+      setSubmitSuccess(false);
+      setSubmitError(error.message || 'Não foi possível enviar o pedido. Tente novamente.');
     }
   };
 
@@ -401,6 +406,8 @@ const ContactPage = () => {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-5">
+                  {submitError && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{submitError}</p>}
+                  <label className="mb-4 flex items-start gap-3 text-sm text-slate-600 dark:text-slate-300"><input type="checkbox" required checked={privacyConsent} onChange={e => setPrivacyConsent(e.target.checked)} className="mt-1" /><span>Aceito o tratamento dos meus dados para resposta a este pedido, de acordo com a <a href="/privacidade" target="_blank" rel="noreferrer" className="underline">Política de Privacidade</a>.</span></label>
                   {/* Name & Contact Row - horizontal in avaliação mode */}
                   <div className={`grid gap-5 ${isAvaliacao ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1'}`}>
                     <div className="relative">
