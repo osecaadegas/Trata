@@ -169,3 +169,16 @@ test("CSV exports escape spreadsheet formulas and preserve line breaks and quote
   assert.ok(csv.includes('"\'=1+1"'));
   assert.ok(csv.includes('"one;two\n""quoted"""'));
 });
+
+test("CRM theme keeps the website teal and violet palettes", async () => {
+  const { default: config } = await import("../tailwind.config.js");
+  const { default: resolveConfig } = await import(
+    "tailwindcss/resolveConfig.js"
+  );
+  const theme = resolveConfig(config).theme;
+  assert.equal(theme.colors.teal.DEFAULT, "#14b8a6");
+  assert.equal(theme.colors.teal[50], "#f0fdfa");
+  assert.equal(theme.colors.teal[500], "#14b8a6");
+  assert.equal(theme.colors.violet[500], "#8b5cf6");
+  assert.equal(theme.colors.accent, "#7cfa27");
+});
