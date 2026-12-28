@@ -12,7 +12,7 @@ const CookiesPage = () => {
             <span className="text-sm font-medium text-emerald-300">Cookies</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-4">Política de Cookies</h1>
-          <p className="text-slate-300">Última atualização: março de 2026</p>
+          <p className="text-slate-300">Última atualização: dezembro de 2026</p>
         </div>
       </div>
 
@@ -92,13 +92,16 @@ const CookiesPage = () => {
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
               <i className="fa-solid fa-ban text-emerald-500"></i>
-              3. Cookies que NÃO Utilizamos
+              3. Publicidade na Página de Pedregais
             </h2>
             <div className="bg-emerald-50 rounded-xl p-5 border border-emerald-100">
               <p className="text-slate-700 leading-relaxed">
-                <strong>O nosso website não utiliza cookies de rastreamento, publicidade ou analytics de terceiros.</strong> 
-                Não utilizamos Google Analytics, Facebook Pixel, nem qualquer outro serviço de rastreamento publicitário. 
-                A sua navegação no nosso website não é monitorizada para fins de marketing.
+                A página /pedregais/ utiliza o pixel da Meta (1657417665891301) apenas depois de aceitar
+                os cookies no respetivo aviso. Mede visualizações, pedidos de visita concluídos e cliques
+                no WhatsApp para avaliar os anúncios. Pode rejeitar ou retirar o consentimento no botão
+                «Cookies» do rodapé dessa página. A recusa não impede o envio de pedidos de visita.
+                A preferência é guardada no navegador com o nome trata-cookies. Os eventos podem ser
+                processados pela Meta, de acordo com a sua política de privacidade.
               </p>
             </div>
           </section>
