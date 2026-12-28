@@ -8,7 +8,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const choices = {
   pagamento: ['Capitais próprios', 'Crédito habitação já aprovado', 'Crédito habitação por pedir', 'Preciso de vender a minha casa primeiro'],
   prazo: ['Nos próximos 3 meses', 'Entre 3 e 6 meses', 'Daqui a mais de 6 meses'],
-  visita: ['Presencial', 'Online, dentro da casa com o consultor'],
+  visita: ['Presencial', 'Online, video chamada', 'Online, dentro da casa com o consultor'],
 };
 const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const escape = (value) => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
