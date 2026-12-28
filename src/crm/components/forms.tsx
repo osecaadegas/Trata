@@ -1,4 +1,7 @@
-"use client";
+import { useAuth } from "../../context/AuthContext";
+import { useFormDraft } from "../../hooks/useFormDraft";
+import FormDraftNotice from "../../components/FormDraftNotice";
+("use client");
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "@crm/lib/navigation";
@@ -113,10 +116,24 @@ export function EntityForm({
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [values, setValues] = useState<Record<string, string>>(() => {
-    const init: Record<string, string> = {};
-    for (const f of fields) init[f.name] = toInput(f, initialValues?.[f.name]);
-    return init;
+  const { user } = useAuth();
+  const draftContext =
+    id ||
+    JSON.stringify(
+      Object.entries(initialValues || {})
+        .filter(([key]) => key.endsWith("Id") || key === "type")
+        .sort(([a], [b]) => a.localeCompare(b)),
+    );
+  const [values, setValues, draft] = useFormDraft({
+    userId: user?.id,
+    scope: "crm:" + entity,
+    record: method + ":" + draftContext,
+    initialValue: () => {
+      const init: Record<string, string> = {};
+      for (const f of fields)
+        init[f.name] = toInput(f, initialValues?.[f.name]);
+      return init;
+    },
   });
 
   const set = (name: string, v: string) =>
@@ -134,6 +151,7 @@ export function EntityForm({
     }
     try {
       await api(entity, { method, id, body });
+      draft.clear();
       toast(
         method === "POST"
           ? `${title ?? "Registo"} criado com sucesso.`
@@ -151,6 +169,7 @@ export function EntityForm({
 
   return (
     <form method="post" onSubmit={submit} className="space-y-4">
+      <FormDraftNotice draft={draft} disabled={busy} className="text-t3" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((f) => {
           const span =
