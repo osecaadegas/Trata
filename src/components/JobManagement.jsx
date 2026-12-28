@@ -1,3 +1,5 @@
+import { useFormDraft } from '../hooks/useFormDraft';
+import FormDraftNotice from './FormDraftNotice';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -394,8 +396,9 @@ const JobManagement = () => {
 };
 
 /* ─── Job Form Modal ──────────────────────────────────────────────── */
-const JobFormModal = ({ job, onSave, onClose }) => {
-  const [form, setForm] = useState({
+export const JobFormModal = ({ job, onSave, onClose }) => {
+  const { user } = useAuth();
+  const [form, setForm, draft] = useFormDraft({userId:user?.id,scope:'vacancy',record:job?.id || 'new',initialValue:() => ({
     title: job?.title || '',
     location: job?.location || 'Braga',
     description: job?.description || '',
@@ -403,7 +406,7 @@ const JobFormModal = ({ job, onSave, onClose }) => {
     benefits: job?.benefits || '',
     type: job?.type || 'full-time',
     is_active: job?.is_active ?? true
-  });
+  })});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -428,6 +431,7 @@ const JobFormModal = ({ job, onSave, onClose }) => {
           .single();
 
         if (updateErr) throw updateErr;
+        draft.clear();
         onSave(data);
       } else {
         // Create
@@ -438,6 +442,7 @@ const JobFormModal = ({ job, onSave, onClose }) => {
           .single();
 
         if (insertErr) throw insertErr;
+        draft.clear();
         onSave(data);
       }
     } catch (err) {
@@ -462,6 +467,7 @@ const JobFormModal = ({ job, onSave, onClose }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <FormDraftNotice draft={draft} disabled={saving} className="text-slate-500" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Título *</label>

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 
 const AuthContext = createContext();
@@ -15,6 +15,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [userRole, setUserRole] = useState('user');
   const [loading, setLoading] = useState(true);
+  const roleUserId = useRef(null);
 
   const clearOAuthCallbackUrl = () => {
     const callbackPattern = /(access_token|refresh_token|error|error_code|type)=/;
@@ -60,6 +61,7 @@ export const AuthProvider = ({ children }) => {
         await loadUserWithRole(session.user);
         clearOAuthCallbackUrl();
       } else if (event === 'SIGNED_OUT') {
+        roleUserId.current = null;
         setUser(null);
         setUserRole('user');
         localStorage.removeItem('trata-user-role');
@@ -82,8 +84,12 @@ export const AuthProvider = ({ children }) => {
       picture: authUser.user_metadata?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(authUser.email)}`
     });
     
-    // Keep permissions conservative while the database role is loading.
-    setUserRole('user');
+    // Refreshing the same session must not unmount open staff forms.
+    // A different account starts without privileged UI until its role is loaded.
+    if (roleUserId.current !== authUser.id) {
+      roleUserId.current = authUser.id;
+      setUserRole('user');
+    }
     setLoading(false);
 
     // Then fetch role from database (background, with timeout)
@@ -119,6 +125,7 @@ export const AuthProvider = ({ children }) => {
       
       if (response.ok) {
         const data = await response.json();
+        if (roleUserId.current !== authUser.id) return;
         if (data && data.length > 0) {
           const role = data[0].role || 'user';
           console.log('User role:', role);
@@ -162,6 +169,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     // Clear everything immediately
+    roleUserId.current = null;
     setUser(null);
     setUserRole('user');
     localStorage.removeItem('trata-user-role');

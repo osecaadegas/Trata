@@ -1,4 +1,6 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useFormDraft, useDraftFiles } from '../hooks/useFormDraft';
+import FormDraftNotice from './FormDraftNotice';
+import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 
@@ -20,7 +22,6 @@ const extractPropertyImagePath = (image) => {
 
 const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) => {
   const { user } = useAuth();
-  const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState({});
@@ -71,33 +72,60 @@ const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) 
     other: { label: 'Outros', icon: 'fa-ellipsis' },
   };
 
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    location: '',
-    price: '',
-    price_type: 'sale',
-    property_type: 'apartment',
-    condition: 'new',
-    bedrooms: '',
-    bathrooms: '',
-    area_sqm: '',
-    features: [],
-    status: 'available',
-    featured: false,
-    virtual_tour_url: '',
-    video_url: '',
-    year_built: '',
-    energy_rating: '',
-    seller_id: '',
-    lot_area_sqm: '',
+  const [listingDraft, setListingDraft, draft] = useFormDraft({
+    userId:user?.id,scope:'listing',record:editingProperty?.id || 'new',
+    initialValue:() => ({formData:editingProperty ? {
+        title: editingProperty.title || '',
+        description: editingProperty.description || '',
+        location: editingProperty.location || '',
+        price: editingProperty.price?.toString() || '',
+        price_type: editingProperty.price_type || 'sale',
+        property_type: editingProperty.property_type || 'apartment',
+        condition: editingProperty.condition || 'new',
+        bedrooms: editingProperty.bedrooms?.toString() || '',
+        bathrooms: editingProperty.bathrooms?.toString() || '',
+        area_sqm: editingProperty.area_sqm?.toString() || '',
+        features: editingProperty.features || [],
+        status: editingProperty.status || 'available',
+        featured: editingProperty.featured || false,
+        virtual_tour_url: editingProperty.virtual_tour_url || '',
+        video_url: editingProperty.video_url || '',
+        year_built: editingProperty.year_built?.toString() || '',
+        energy_rating: editingProperty.energy_rating || '',
+        seller_id: editingProperty.seller_id || '',
+        lot_area_sqm: editingProperty.lot_area_sqm?.toString() || '',
+      } : {
+      title: '',
+      description: '',
+      location: '',
+      price: '',
+      price_type: 'sale',
+      property_type: 'apartment',
+      condition: 'new',
+      bedrooms: '',
+      bathrooms: '',
+      area_sqm: '',
+      features: [],
+      status: 'available',
+      featured: false,
+      virtual_tour_url: '',
+      video_url: '',
+      year_built: '',
+      energy_rating: '',
+      seller_id: '',
+      lot_area_sqm: '',
+    },currentStep:1,existingImages:editingProperty?.images || [],removedExistingImages:[],imageOrder:editingProperty?.images || [],thumbnailIndex:0})
   });
-
-  const [imageFiles, setImageFiles] = useState([]);
-  const [existingImages, setExistingImages] = useState([]);
-  const [removedExistingImages, setRemovedExistingImages] = useState([]);
-  const [imageOrder, setImageOrder] = useState([]);
-  const [thumbnailIndex, setThumbnailIndex] = useState(0);
+  const {formData,currentStep,existingImages,removedExistingImages,imageOrder,thumbnailIndex} = listingDraft;
+  const setFormData = useCallback(next => setListingDraft(previous => ({...previous,formData:typeof next === 'function' ? next(previous.formData) : next})),[setListingDraft]);
+  const setCurrentStep = useCallback(next => setListingDraft(previous => ({...previous,currentStep:typeof next === 'function' ? next(previous.currentStep) : next})),[setListingDraft]);
+  const setExistingImages = useCallback(next => setListingDraft(previous => ({...previous,existingImages:typeof next === 'function' ? next(previous.existingImages) : next})),[setListingDraft]);
+  const setRemovedExistingImages = useCallback(next => setListingDraft(previous => ({...previous,removedExistingImages:typeof next === 'function' ? next(previous.removedExistingImages) : next})),[setListingDraft]);
+  const setImageOrder = useCallback(next => setListingDraft(previous => ({...previous,imageOrder:typeof next === 'function' ? next(previous.imageOrder) : next})),[setListingDraft]);
+  const setThumbnailIndex = useCallback(next => setListingDraft(previous => ({...previous,thumbnailIndex:typeof next === 'function' ? next(previous.thumbnailIndex) : next})),[setListingDraft]);
+  const [imageFiles,setImageFiles,photoDraft] = useDraftFiles(draft.key);
+  const imagePreviewUrls = useMemo(() => imageFiles.map(file => URL.createObjectURL(file)), [imageFiles]);
+  useEffect(() => () => imagePreviewUrls.forEach(url => URL.revokeObjectURL(url)), [imagePreviewUrls]);
   const [draggedImageIndex, setDraggedImageIndex] = useState(null);
   const [draggedImageType, setDraggedImageType] = useState(null);
   const [sellers, setSellers] = useState([]);
@@ -139,78 +167,11 @@ const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) 
     if (isOpen) fetchSellers();
   }, [isOpen]);
 
-  // Initialize form when editing
-  useEffect(() => {
-    if (editingProperty) {
-      setFormData({
-        title: editingProperty.title || '',
-        description: editingProperty.description || '',
-        location: editingProperty.location || '',
-        price: editingProperty.price?.toString() || '',
-        price_type: editingProperty.price_type || 'sale',
-        property_type: editingProperty.property_type || 'apartment',
-        condition: editingProperty.condition || 'new',
-        bedrooms: editingProperty.bedrooms?.toString() || '',
-        bathrooms: editingProperty.bathrooms?.toString() || '',
-        area_sqm: editingProperty.area_sqm?.toString() || '',
-        features: editingProperty.features || [],
-        status: editingProperty.status || 'available',
-        featured: editingProperty.featured || false,
-        virtual_tour_url: editingProperty.virtual_tour_url || '',
-        video_url: editingProperty.video_url || '',
-        year_built: editingProperty.year_built?.toString() || '',
-        energy_rating: editingProperty.energy_rating || '',
-        seller_id: editingProperty.seller_id || '',
-        lot_area_sqm: editingProperty.lot_area_sqm?.toString() || '',
-      });
-      setExistingImages(editingProperty.images || []);
-      setRemovedExistingImages([]);
-      setImageOrder(editingProperty.images || []);
-      setThumbnailIndex(0);
-    }
-  }, [editingProperty]);
-
-  // Reset when modal closes
-  useEffect(() => {
-    if (!isOpen) {
-      setCurrentStep(1);
-      setErrors({});
-      setShowPreview(false);
-      if (!editingProperty) {
-        resetForm();
-      }
-    }
-  }, [isOpen, editingProperty]);
-
+  // Closing a modal keeps its draft; only successful saves or explicit discard clear it.
+  useEffect(() => { if (!isOpen) { setErrors({});setShowPreview(false); } },[isOpen]);
   const resetForm = () => {
-    setFormData({
-      title: '',
-      description: '',
-      location: '',
-      price: '',
-      price_type: 'sale',
-      property_type: 'apartment',
-      condition: 'new',
-      bedrooms: '',
-      bathrooms: '',
-      area_sqm: '',
-      features: [],
-      status: 'available',
-      featured: false,
-      virtual_tour_url: '',
-      video_url: '',
-      year_built: '',
-      energy_rating: '',
-      seller_id: '',
-      lot_area_sqm: '',
-    });
-    setImageFiles([]);
-    setExistingImages([]);
-    setRemovedExistingImages([]);
-    setImageOrder([]);
-    setThumbnailIndex(0);
-    setDraggedImageIndex(null);
-    setDraggedImageType(null);
+    draft.discard();void photoDraft.clear();
+    setErrors({});setShowPreview(false);setDraggedImageIndex(null);setDraggedImageType(null);
   };
 
   const steps = [
@@ -268,7 +229,7 @@ const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) 
     if (files.length > 0) {
       setImageFiles(prev => [...prev, ...files]);
     }
-  }, []);
+  }, [setImageFiles]);
 
   const handleFileSelect = (e) => {
     const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
@@ -480,9 +441,11 @@ const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) 
         }
       }
 
+      draft.clear();
+      await photoDraft.clear();
       onSuccess?.();
-      onClose();
       resetForm();
+      onClose();
     } catch (error) {
       console.error('Error saving property:', error);
       const message = error.message?.includes('Could not find')
@@ -503,6 +466,7 @@ const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) 
   };
 
   if (!isOpen) return null;
+  if (!photoDraft.ready) return <div className="fixed inset-0 z-50 grid place-items-center bg-black/50"><div className="rounded-xl bg-white p-8 text-slate-700" role="status">A recuperar rascunho…</div></div>;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -533,6 +497,8 @@ const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) 
             </button>
           </div>
 
+          <FormDraftNotice draft={{...draft,saved:draft.saved || imageFiles.length>0,error:draft.error || photoDraft.error}} onDiscard={resetForm} disabled={isSubmitting} className="px-6 py-3 text-slate-500" />
+          {photoDraft.pending && <p className="px-6 text-xs text-slate-500" role="status">A guardar fotografias neste navegador…</p>}
           {/* Progress Steps */}
           <div className="flex items-center gap-2 mt-4">
             {steps.map((step, idx) => (
@@ -1042,7 +1008,7 @@ const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) 
                           }`}
                         >
                           <img
-                            src={URL.createObjectURL(file)}
+                            src={imagePreviewUrls[index]}
                             alt={`Nova imagem ${index + 1}`}
                             className="w-full h-full object-cover pointer-events-none"
                           />
@@ -1255,7 +1221,7 @@ const PropertyCreationModal = ({ isOpen, onClose, editingProperty, onSuccess }) 
                 {/* Preview Image */}
                 <div className="relative h-48 bg-gray-100">
                   {(() => {
-                    const allImages = [...existingImages, ...imageFiles.map(f => URL.createObjectURL(f))];
+                    const allImages = [...existingImages, ...imagePreviewUrls];
                     const thumbSrc = allImages[thumbnailIndex] || allImages[0];
                     return thumbSrc ? (
                       <img

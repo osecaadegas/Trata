@@ -1,3 +1,4 @@
+import { createServer as createHttpServer } from "node:http";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
@@ -21,7 +22,7 @@ const schema = JSON.parse(
 test("all 16 adapted CRM pages render with linked PostgreSQL records", async () => {
   const db = await setup();
   const vite = await createServer({
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, hmr: { server: createHttpServer() } },
     appType: "custom",
     optimizeDeps: { noDiscovery: true, include: [] },
   });
