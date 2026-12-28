@@ -12,7 +12,7 @@ const PrivacyPolicyPage = () => {
             <span className="text-sm font-medium text-emerald-300">Proteção de Dados</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-4">Política de Privacidade</h1>
-          <p className="text-slate-300">Última atualização: março de 2026</p>
+          <p className="text-slate-300">Última atualização: dezembro de 2026</p>
         </div>
       </div>
 
@@ -135,6 +135,23 @@ const PrivacyPolicyPage = () => {
               Implementámos medidas técnicas e organizativas adequadas para proteger os seus dados pessoais 
               contra acesso não autorizado, alteração, divulgação ou destruição. Isto inclui encriptação de 
               dados em trânsito (HTTPS/TLS), controlos de acesso baseados em funções e monitorização contínua.
+            </p>
+          </section>
+          <section>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">9. Pedidos de Visita — Pedregais</h2>
+            <p className="text-slate-600 leading-relaxed">
+              Na página /pedregais/ recolhemos nome, email, telefone, forma prevista de pagamento,
+              prazo de mudança e preferência de visita para responder ao seu pedido e combinar a visita.
+              O pedido e a autorização de contacto são guardados no nosso CRM, alojado na Supabase,
+              e enviados por email à equipa através do nosso prestador de email transacional.
+              Guardamos também a origem da campanha, quando presente, e dados técnicos para prevenir abuso.
+              O envio do formulário não subscreve comunicações de marketing.
+            </p>
+            <p className="text-slate-600 leading-relaxed mt-3">
+              O pixel da Meta só é ativado após aceitar os cookies no aviso dessa página. Mede
+              visualizações, pedidos concluídos e cliques no WhatsApp, partilhando esses eventos
+              com a Meta para avaliar os anúncios. Pode retirar esse consentimento no botão «Cookies»
+              do rodapé da página. Consulte a <a href="/cookies" className="text-emerald-600 hover:underline">política de cookies</a>.
             </p>
           </section>
         </div>

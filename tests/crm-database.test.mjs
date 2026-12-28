@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
 import { setup } from "./fixtures/crm-database.mjs";
 const ADMIN = "00000000-0000-4000-8000-000000000001",
@@ -26,7 +27,17 @@ async function asRole(db, role, id, query) {
 }
 test("CRM migration, website capture, transactions, workflow and access control", async () => {
   const db = await setup();
+  await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261228175523_add_inquiry_privacy_consent.sql', import.meta.url), 'utf8'));
   try {
+    await db.exec('begin');
+    await db.query("insert into public.inquiries(name,email,phone,message,property_id,inquiry_type,privacy_consent,preferred_contact) values('Pedregais Buyer','pedregais@example.test','912345678','Capitais próprios; visita presencial',$1,'visit',true,'telefone')", [PROPERTY]);
+    const landingLead = await scalar(db, "select c.gdpr_consent,c.type,m.channel,m.body,m.property_id from public.crm_contacts c join public.crm_communications m on m.contact_id=c.id where c.email='pedregais@example.test'");
+    assert.equal(landingLead.gdpr_consent, true);
+    assert.equal(landingLead.type, 'comprador');
+    assert.equal(landingLead.channel, 'telefone');
+    assert.equal(landingLead.property_id, PROPERTY);
+    assert.match(landingLead.body, /Capitais próprios/);
+    await db.exec('rollback');
     assert.equal(
       (await scalar(db, "select count(*)::int n from public.crm_properties")).n,
       1,

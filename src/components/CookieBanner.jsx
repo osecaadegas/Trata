@@ -33,7 +33,7 @@ const CookieBanner = () => {
             </div>
             <p className="text-sm text-slate-500 leading-relaxed">
               Utilizamos cookies essenciais para autenticação e funcionamento do site. 
-              Não utilizamos cookies de rastreamento ou publicidade. 
+              A página de Pedregais dispõe de consentimento próprio para o pixel publicitário da Meta.
               <a href="/cookies" className="text-emerald-600 hover:underline ml-1">Saber mais</a>
             </p>
           </div>

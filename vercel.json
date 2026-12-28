@@ -1,5 +1,9 @@
 {
+  "redirects": [
+    { "source": "/pedregais", "destination": "/pedregais/", "permanent": true }
+  ],
   "rewrites": [
+    { "source": "/pedregais/", "destination": "/pedregais/index.html" },
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
@@ -27,7 +31,7 @@
       ]
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|pedregais/).*)",
       "destination": "/index.html"
     }
   ]

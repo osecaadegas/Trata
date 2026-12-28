@@ -26,7 +26,7 @@ export async function supabaseAdmin() {
 }
 
 // Send email via Resend (for transactional emails)
-export async function sendEmailResend({ to, subject, html, text, replyTo }) {
+export async function sendEmailResend({ to, subject, html, text, replyTo, idempotencyKey }) {
   if (!RESEND_API_KEY) {
     console.error('RESEND_API_KEY not configured');
     throw new Error('Email service not configured');
@@ -36,6 +36,7 @@ export async function sendEmailResend({ to, subject, html, text, replyTo }) {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${RESEND_API_KEY}`,
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({

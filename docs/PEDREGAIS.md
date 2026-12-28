@@ -1,0 +1,15 @@
+# Pedregais landing page
+
+Published route: https://www.trataimobiliaria.pt/pedregais/. The non-trailing-slash route redirects permanently; query parameters are retained by Vercel. This is the supplied static campaign page, installed in `public/pedregais/`, with its original photographs, gallery and virtual-tour links. It remains `noindex`. The SPA click handler allows full navigation to this standalone page.
+
+The form posts to `/api/pedregais-inquiry`. Server-side validation enforces contact details, the three allowed qualification answers and privacy acceptance. Requests use the existing Supabase inquiry table and CRM capture trigger. The property is `4e68a24a-d3e5-4701-8247-20501318857e`, matched by its price, year, dimensions and Floorfy tour 2456083. The CRM receives the buyer, property-linked communication and opportunity through the existing trigger. Answers and UTM attribution are retained in the inquiry message; supported UTM fields are also stored in their dedicated columns.
+
+`privacy_consent` is a new boolean column, independent of `marketing_consent`. The migration is additive and existing inquiries default to false. New Pedregais inquiries explicitly accept contact and leave marketing consent false. The database migration has been applied to the Trata project. No existing records were removed.
+
+Agency email uses the existing `PROPERTY_INQUIRY_EMAIL` and Resend configuration. Required server variables are `SUPABASE_URL` (or `VITE_SUPABASE_URL`), `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, and the existing sender configuration. Credentials never enter the static page. The endpoint returns success only after database capture and email acceptance by the provider. Provider acceptance does not prove inbox delivery.
+
+Retries retain the submission UUID while the answers remain unchanged. The database ignores duplicate IDs, then checks the saved payload before retrying notification. Resend uses a stable idempotency key and successful notifications are recorded in inquiry notes. Failure retains the form and offers WhatsApp. Rate limiting uses the existing database function for email and, when available, IP.
+
+The supplied Meta pixel 1657417665891301 is loaded only with explicit consent in the landing page. Other site consent does not opt visitors into this page's advertising. Lead fires only after API success; WhatsApp fires Contact. Withdrawal disables event dispatch and removes first-party Meta cookies. Privacy/cookie pages describe this behavior. No analytics, advertisements or emails were sent during automated tests.
+
+Validation: `npm test` (19 passing tests), `npm run build`, isolated API/provider failure and retry tests, asset references and pixel-consent checks. The production database trigger was additionally exercised inside a transaction that was rolled back; zero verification inquiries or contacts remained. Existing project-wide security advisor warnings predate this change; no RLS policies or privileged functions were added or relaxed. See [Supabase function hardening guidance](https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable).

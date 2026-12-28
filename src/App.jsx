@@ -97,6 +97,7 @@ function App() {
       if (!link) return;
       const href = link.getAttribute('href');
       if (!href) return;
+      if (/^\/pedregais(?:\/|[?#]|$)/.test(href)) return;
       if (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:') || href === '#' || href.startsWith('/api/')) return;
       if (link.target === '_blank' || link.hasAttribute('download')) return;
       if (href.startsWith('/')) {
