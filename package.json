@@ -6,11 +6,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "lint": "eslint api/pedregais-inquiry.js api/_utils/crm-lead-alerts.js api/_templates/web-lead-alert.js src/crm/lib/qualification.mjs tests/web-lead-hydration.test.mjs",
+    "typecheck": "tsc -p tsconfig.web-leads.json"
   },
   "dependencies": {
     "@react-oauth/google": "^0.13.4",
     "@supabase/supabase-js": "^2.89.0",
+    "@vercel/functions": "4.0.8",
     "lucide-react": "^0.562.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
@@ -18,14 +21,17 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.3.15",
+    "@types/node": "22.19.3",
     "@types/react": "^18.2.43",
     "@types/react-dom": "^18.2.17",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.16",
+    "eslint": "9.39.1",
     "fake-indexeddb": "6.0.1",
     "postcss": "^8.4.32",
     "react-test-renderer": "18.3.1",
     "tailwindcss": "^3.4.0",
+    "typescript": "5.9.3",
     "vite": "^5.0.8"
   }
 }

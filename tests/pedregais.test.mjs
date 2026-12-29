@@ -7,7 +7,8 @@ process.env.VITE_SUPABASE_URL = 'https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
 process.env.RESEND_API_KEY = 're_test';
 process.env.PROPERTY_INQUIRY_EMAIL = 'agency@example.com';
-const { default: handler, PROPERTY_ID } = await import('../api/pedregais-inquiry.js');
+const { createPedregaisHandler, PROPERTY_ID } = await import('../api/pedregais-inquiry.js');
+const handler = createPedregaisHandler({ scheduleAlert() {} });
 const page = fs.readFileSync(new URL('../public/pedregais/index.html', import.meta.url), 'utf8');
 const valid = { id: '12345678-1234-4234-8234-123456789abc', nome: 'Buyer Example', telemovel: '+351 912 345 678',
   email: 'buyer@example.com', pagamento: 'Capitais próprios', prazo: 'Nos próximos 3 meses', visita: 'Presencial',
@@ -57,9 +58,9 @@ test('visit endpoint rejects invalid consent, choices, payloads and foreign orig
   } finally { globalThis.fetch = original; }
 });
 
-test('visit saves answers and consent, links the property, emails agency, and retries without duplicate leads', async () => {
+test('visit stores structured answers, links the property, and accepts retries without duplicate leads', async () => {
   const original = globalThis.fetch;
-  let stored = null, emails = [], failMail = true, inserts = 0;
+  let stored = null, inserts = 0;
   globalThis.fetch = async (url, options = {}) => {
     url = String(url);
     if (url.includes('/rpc/check_rate_limit')) return Response.json(true);
@@ -73,30 +74,24 @@ test('visit saves answers and consent, links the property, emails agency, and re
       Object.assign(stored, JSON.parse(options.body)); return new Response(null, { status: 204 });
     }
     if (url.includes('/inquiries?id=')) return Response.json([stored]);
-    if (url === 'https://api.resend.com/emails') {
-      emails.push(options);
-      return failMail ? Response.json({ message: 'Test offline' }, { status: 503 }) : Response.json({ id: 'mail-id' });
-    }
     throw new Error(`Unexpected fetch ${url}`);
   };
   try {
-    assert.equal((await handler(request(valid))).status, 503);
+    assert.equal((await handler(request(valid))).status, 200);
     assert.equal(stored.property_id, PROPERTY_ID);
     assert.equal(stored.privacy_consent, true);
     assert.equal(stored.marketing_consent, false);
     assert.equal(stored.utm_source, 'facebook');
+    assert.equal(stored.qualification.financing_method, 'Capitais próprios');
+    assert.equal(stored.qualification.move_timeframe, valid.prazo);
+    assert.equal(stored.qualification.visit_type, valid.visita);
     assert.match(stored.message, /Capitais próprios/);
     assert.match(stored.message, /utm_content: garden/);
-    failMail = false;
     const result = await handler(request(valid));
     assert.equal(result.status, 200);
     assert.equal((await result.json()).success, true);
     assert.equal(inserts, 2);
-    assert.equal(emails[0].headers['Idempotency-Key'], emails[1].headers['Idempotency-Key']);
-    assert.deepEqual(JSON.parse(emails[1].body).to, ['agency@example.com']);
-    assert.match(JSON.parse(emails[1].body).html, /Capitais próprios/);
     assert.equal((await handler(request(valid))).status, 200);
-    assert.equal(emails.length, 2, 'acknowledged emails are not resent');
     assert.equal((await handler(request({ ...valid, email: 'different@example.com' }))).status, 409);
   } finally { globalThis.fetch = original; }
 });

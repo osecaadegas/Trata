@@ -16,7 +16,7 @@ export function encodeRow(body, columns, creating = false) {
     const col = columns[key];
     if (
       !col ||
-      col.primary ||
+      col.primary || col.readOnly ||
       ["createdAt", "updatedAt", "listedAt"].includes(key)
     )
       continue;

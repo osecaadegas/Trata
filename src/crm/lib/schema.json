@@ -121,6 +121,8 @@
   "contacts": {
     "table": "crm_contacts",
     "columns": {
+      "qualification": { "name": "qualification", "kind": "jsonb", "readOnly": true },
+      "primaryPropertyId": { "name": "primary_property_id", "kind": "uuid", "readOnly": true },
       "id": {
         "name": "id",
         "kind": "uuid",

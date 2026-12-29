@@ -42,6 +42,7 @@ import {
   SectionCard,
 } from "@crm/components/ui";
 import { PropertyCard } from "@crm/components/cards";
+import { LeadQualification } from "@crm/components/lead-qualification";
 import { CreateButton, EditButton, ToggleDone } from "@crm/components/forms";
 import {
   IconCalendar,
@@ -81,7 +82,9 @@ export default function LeadDetailPage({
   const docs = core.documents.filter(
     (d) => d.entityType === "contacto" && d.entityId === id,
   );
-  const matches = matchesForContact(core, contact);
+  const primaryProperty = core.propertyById.get(contact.primaryPropertyId ?? contact.qualification?.property_id ?? '');
+  const matches = matchesForContact(core, contact).filter((p) => p.property.id !== primaryProperty?.id);
+  const budgetReference = contact.qualification?.budget_max_is_reference && Number(contact.budgetMax) === Number(contact.qualification?.property_price);
   const agent = core.userById.get(contact.assignedTo ?? "");
 
   type Ev = {
@@ -275,9 +278,10 @@ export default function LeadDetailPage({
               </KeyValue>
               <KeyValue label="Orçamento máx.">
                 {contact.budgetMax ? eur(contact.budgetMax) : "—"}
+                {budgetReference ? <span className="block text-[10px] text-t4">Referência do imóvel · por confirmar</span> : null}
               </KeyValue>
               <KeyValue label="Tipologia">
-                {contact.propertyType ?? "—"}
+                {contact.bedroomsNeeded ? `T${contact.bedroomsNeeded} · ` : ''}{contact.propertyType ?? "—"}
               </KeyValue>
               <KeyValue label="Quartos">
                 {contact.bedroomsNeeded ?? "—"}
@@ -315,6 +319,13 @@ export default function LeadDetailPage({
               </p>
             ) : null}
           </Card>
+
+          <LeadQualification qualification={contact.qualification} />
+          {primaryProperty ? (
+            <SectionCard title="Imóvel de origem / interesse principal" subtitle={contact.qualification?.property_title || primaryProperty.title}>
+              <PropertyCard property={primaryProperty} href={`/crm/imoveis/${primaryProperty.id}`} />
+            </SectionCard>
+          ) : null}
 
           <SectionCard
             title={`Imóveis compatíveis (${matches.length})`}

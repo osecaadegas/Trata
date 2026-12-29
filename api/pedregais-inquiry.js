@@ -1,5 +1,5 @@
-import { sendEmailResend, PROPERTY_INQUIRY_EMAIL, SITE_URL } from './_utils/email.js';
-import { inquiryNotificationTemplate } from './_templates/inquiry.js';
+import { SITE_URL } from './_utils/email.js';
+import { scheduleWebLeadAlert } from './_utils/crm-lead-alerts.js';
 
 export const config = { runtime: 'edge' };
 export const PROPERTY_ID = '4e68a24a-d3e5-4701-8247-20501318857e';
@@ -11,10 +11,10 @@ const choices = {
   visita: ['Presencial', 'Online, video chamada', 'Online, dentro da casa com o consultor'],
 };
 const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
-const escape = (value) => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reply = (status, data) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 
-export default async function handler(request) {
+export function createPedregaisHandler({ scheduleAlert = scheduleWebLeadAlert } = {}) {
+return async function handler(request) {
   if (request.method !== 'POST') return reply(405, { error: 'Método não permitido.' });
   const origin = request.headers.get('origin');
   if (origin && origin !== new URL(request.url).origin) return reply(403, { error: 'Origem inválida.' });
@@ -27,6 +27,11 @@ export default async function handler(request) {
   } catch { return reply(400, { error: 'Pedido inválido.' }); }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return reply(400, { error: 'Pedido inválido.' });
   if (data.site) return reply(400, { error: 'Pedido inválido.' });
+  // Accept current Portuguese fields and canonical webhook names.
+  data = { ...data, nome: data.name ?? data.nome, telemovel: data.phone ?? data.telemovel,
+    pagamento: data.financing_method ?? data.pagamento, prazo: data.move_timeframe ?? data.prazo,
+    visita: data.visit_type ?? data.visita, privacidade: data.privacy_accepted ?? data.privacidade };
+  if ((data.property_id && data.property_id !== PROPERTY_ID) || (data.property_slug && data.property_slug !== 'pedregais')) return reply(400, { error: 'Imóvel inválido.' });
   const name = text(data.nome, 150), email = text(data.email, 254).toLowerCase(), phone = text(data.telemovel, 30);
   if (!UUID.test(data.id || '') || name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !/^\+?[\d\s]{9,30}$/.test(phone) || phone.replace(/\D/g, '').length > 15 ||
@@ -39,6 +44,11 @@ export default async function handler(request) {
   if (!url || !key) return reply(503, { error: 'Serviço temporariamente indisponível.' });
   const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   const db = (path, options = {}) => fetch(`${url}/rest/v1/${path}`, { ...options, headers: { ...headers, ...options.headers }, signal: AbortSignal.timeout(8000) });
+  let sourceUrl = `${SITE_URL}/pedregais/`;
+  try {
+    const submittedUrl = new URL(text(data.source_url ?? data.pagina, 1600));
+    if (submittedUrl.origin === new URL(SITE_URL).origin && /^\/pedregais\/?$/.test(submittedUrl.pathname)) sourceUrl = submittedUrl.origin + submittedUrl.pathname + submittedUrl.search;
+  } catch { /* Older forms did not send a source URL. */ }
   try {
     const ip = text(request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip'), 80);
     for (const identifier of [email, ...(ip ? [`ip:${ip}`] : [])]) {
@@ -62,6 +72,12 @@ export default async function handler(request) {
       utm_source: text(data.utm_source, 200) || null, utm_medium: text(data.utm_medium, 200) || null,
       utm_campaign: text(data.utm_campaign, 200) || null, user_agent: text(request.headers.get('user-agent'), 500),
       notes: JSON.stringify({ landing: 'pedregais', notificationSent: false }),
+      qualification: {
+        form_id: 'pedregais', financing_method: data.pagamento, move_timeframe: data.prazo,
+        visit_type: data.visita, privacy_accepted: true, source_url: sourceUrl,
+        property_id: PROPERTY_ID, property_slug: 'pedregais', source_property_title: 'Moradia T4 · Vila Verde',
+        source_property_municipality: 'Vila Verde', source_property_district: 'Braga',
+      },
     };
     const inserted = await db('inquiries?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify(inquiry) });
     if (!inserted.ok) throw new Error(`Inquiry save failed (${inserted.status})`);
@@ -74,23 +90,13 @@ export default async function handler(request) {
         return reply(409, { error: 'Este pedido já foi utilizado. Atualize a página para enviar um novo pedido.' });
       }
     }
-    let notes = {};
-    try { notes = JSON.parse(stored.notes || '{}'); } catch { /* Older notes are plain text. */ }
-    if (!notes.notificationSent) {
-      await sendEmailResend({
-        to: PROPERTY_INQUIRY_EMAIL, replyTo: email,
-        subject: `Pedido de visita — Pedregais — ${name}`,
-        idempotencyKey: `pedregais/${data.id}`,
-        html: inquiryNotificationTemplate({ name: escape(name), email: escape(email), phone: escape(phone),
-          message: escape(message), inquiryType: 'visit', preferredContact: 'phone', propertyTitle: TITLE,
-          propertyLocation: 'Pedregais, Vila Verde', inquiryId: data.id, source: 'LP Pedregais', adminUrl: `${SITE_URL}/crm/leads` }),
-      });
-      const marked = await db(`inquiries?id=eq.${data.id}`, { method: 'PATCH', body: JSON.stringify({ notes: JSON.stringify({ ...notes, landing: 'pedregais', notificationSent: true }) }) });
-      if (!marked.ok) throw new Error('Notification acknowledgement failed');
-    }
+    // The trigger has committed hydration and the durable outbox. Email cannot fail submission.
+    try { scheduleAlert(data.id); } catch { console.error('CRM lead alert could not be scheduled', { inquiryId: data.id }); }
     return reply(200, { success: true, inquiryId: data.id });
   } catch (error) {
     console.error('Pedregais visit request:', error.message);
     return reply(503, { error: 'Não foi possível concluir o envio. Tente novamente ou contacte-nos pelo WhatsApp.' });
   }
 }
+}
+export default createPedregaisHandler();
