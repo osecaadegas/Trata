@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM"], "jsx": "react-jsx", "allowJs": true,
+    "checkJs": false, "noEmit": true, "skipLibCheck": true, "esModuleInterop": true,
+    "strictNullChecks": true, "types": ["node", "react"]
+  },
+  "include": ["api/pedregais-inquiry.js", "api/_utils/crm-lead-alerts.js", "api/_templates/web-lead-alert.js", "src/crm/components/lead-qualification.tsx", "src/crm/lib/web-lead-types.ts", "src/crm/lib/qualification.mjs", "src/crm/db/schema.ts"]
+}

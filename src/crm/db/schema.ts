@@ -1,4 +1,5 @@
 // Data models adapted from the supplied CRM for Supabase.
+import type { WebLeadQualification } from '../lib/web-lead-types';
 export type User = {
   id: string;
   name: string;
@@ -14,6 +15,8 @@ export type User = {
   createdAt: Date;
 };
 export type Contact = {
+  qualification?: WebLeadQualification;
+  primaryPropertyId?: string | null;
   id: string;
   name: string;
   email: string | null;
