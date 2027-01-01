@@ -160,5 +160,9 @@ test("Contas: o público só vê os contactos dos vendedores", async () => {
     await assert.rejects(as("anon", null, "select updated_at from public.users"), /permission denied/);
     assert.deepEqual(emails(await as("authenticated", CUSTOMER, "select email from public.users where role='user'")), ["customer@example.test"]);
     assert.equal((await as("authenticated", SELLER, "select * from public.users")).length, 3);
+    // Changing a role, or one's own profile, goes through the same policies as the website.
+    assert.equal((await as("authenticated", ADMIN, `update public.users set role='trabalhador' where id='${CUSTOMER}' returning role`))[0].role, "trabalhador");
+    assert.equal((await as("authenticated", CUSTOMER, `update public.users set phone='910000000' where id='${CUSTOMER}' returning phone`)).length, 1);
+    assert.equal((await as("authenticated", SELLER, `update public.users set phone='1' where id='${CUSTOMER}' returning id`)).length, 0);
   } finally { await db.close(); }
 });
