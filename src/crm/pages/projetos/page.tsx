@@ -11,12 +11,12 @@ export default function ProjectsPage({ core }: { core: any; params?: any; search
   const { data: team } = usePonto("team", { p_month: thisMonth() + "-01" });
   const shown = projects.filter((p) => all || p.status !== "concluido");
   const minutes = (id: string) => (team?.projects || []).filter((x: any) => x.project_id === id).reduce((s: number, x: any) => s + x.minutes, 0);
-  const people = (id: string) => (team?.workers || []).filter((w: any) => w.status === "ativo" && w.project_ids.includes(id));
+  const people = (id: string) => (team?.projects || []).filter((x: any) => x.project_id === id);
   return (
     <div className="space-y-5">
       <PageHeader
         title="Projetos"
-        subtitle="Cada obra, com a morada, os trabalhadores e as horas feitas."
+        subtitle="Cada obra, com a morada e as horas feitas."
         icon={<IconTarget />}
         actions={<ProjectButton properties={core.properties} />}
       />
@@ -27,7 +27,7 @@ export default function ProjectsPage({ core }: { core: any; params?: any; search
         </label>
       )}
       {shown.length === 0 ? (
-        <EmptyState icon={<IconTarget />} title="Ainda não há projetos" hint="Crie a primeira obra e escolha quem trabalha nela. Só depois os trabalhadores podem picar o ponto." />
+        <EmptyState icon={<IconTarget />} title="Ainda não há projetos" hint="Crie a primeira obra. Enquanto estiver em curso, aparece aos trabalhadores no Pica Ponto." />
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((p) => (
@@ -40,8 +40,8 @@ export default function ProjectsPage({ core }: { core: any; params?: any; search
                 <p className="mt-1 text-sm text-t3">{p.address || "Sem morada"}</p>
                 {p.latitude == null && <p className="mt-2 flex items-center gap-1 text-xs text-[#fcd34d]"><IconPin width={14} height={14} /> Falta o ponto no mapa</p>}
                 <div className="mt-4 flex justify-between border-t border-line/70 pt-3 text-sm text-t3">
-                  <span>{people(p.id).length === 1 ? "1 trabalhador" : `${people(p.id).length} trabalhadores`}</span>
-                  <span><b className="text-t1">{hm(minutes(p.id))}</b> este mês</span>
+                  <span>{people(p.id).length === 1 ? "1 trabalhador este mês" : `${people(p.id).length} trabalhadores este mês`}</span>
+                  <span><b className="text-t1">{hm(minutes(p.id))}</b></span>
                 </div>
               </Card>
             </Link>

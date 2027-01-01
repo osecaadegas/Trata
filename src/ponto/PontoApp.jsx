@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { applyQueue, clock, createPunchStore, hm, locateOnce } from './punches';
+import { applyQueue, clock, createPunchStore, hm, locateOnce, whereIs } from './punches';
 
 const LAST_USER = 'pica-ponto:utilizador';
 const KIND = { entrada: 'Entrada', pausa: 'Pausa', retoma: 'Voltou da pausa', saida: 'Saída' };
@@ -12,6 +12,8 @@ const rpc = async (name, args) => {
   const timer = setTimeout(() => controller.abort(), 12000);
   try { return await supabase.rpc(name, args).abortSignal(controller.signal); } finally { clearTimeout(timer); }
 };
+
+const far = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${m} m`);
 
 const Svg = ({ children }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 const ICON = {
@@ -82,6 +84,8 @@ function Worker({ userId, userName }) {
   const [done, setDone] = useState(null);
   const [error, setError] = useState('');
   const [hours, setHours] = useState(false);
+  const [spot, setSpot] = useState({});
+  const current = state && (queue.filter((p) => !p.error && p.kind === 'entrada').at(-1)?.project || state.project_id);
 
   const refresh = useCallback(async () => {
     try { setState(await store.refresh()); setLoadError(false); }
@@ -107,11 +111,26 @@ function Worker({ userId, userName }) {
     return () => clearTimeout(timer);
   }, [done]);
 
-  const punch = async (kind, project) => {
+  // Entrar: primeiro vê onde está, depois mostra as obras com a mais próxima em cima.
+  const choose = async () => {
+    if (busy) return;
+    setError(''); setBusy(true);
+    const position = state.gps ? await locateOnce() : {};
+    setSpot({ ...position, at: Date.now() });
+    setBusy(false); setAsk('obra');
+  };
+
+  const punch = async (kind, projectId, known) => {
     if (busy) return;
     setAsk(null); setError(''); setBusy(true);
     try {
-      const position = state.gps ? await locateOnce() : {};
+      const site = state.projects.find((p) => (projectId ? p.id === projectId : p.id === current));
+      const found = !state.gps ? {} : known && Date.now() - known.at < 120000 ? known : await locateOnce();
+      const { location } = state.gps ? whereIs(found, site) : {};
+      if (location === 'fora' && (kind === 'entrada' || kind === 'retoma')) { setAsk({ far: site, kind }); return; }
+      // O ponto exato só sai do telemóvel se o escritório tiver escolhido guardá-lo.
+      const position = { location, ...(state.guardar && found.lat != null ? { lat: found.lat, lng: found.lng, accuracy: found.accuracy } : {}) };
+      const project = projectId;
       const result = await store.punch({ kind, project, position });
       setState(store.cached()); setQueue(store.queue());
       setDone({ kind, ...result });
@@ -126,12 +145,13 @@ function Worker({ userId, userName }) {
   if (state.status === 'nao_registado') return <Register userName={userName} onDone={refresh} />;
   if (state.status === 'pendente') return <Message title="Pedido enviado"><p>O escritório ainda tem de aprovar a sua conta. Quando estiver pronta, abra esta página outra vez.</p><button className="pp-big pp-grey" onClick={refresh}><span>Já me aprovaram</span></button></Message>;
   if (state.status !== 'ativo') return <Message title="Conta desligada"><p>Fale com o escritório.</p></Message>;
-  if (!state.informed) return <Info gps={state.gps} onDone={refresh} />;
+  if (!state.informed) return <Info gps={state.gps} saves={state.guardar} onDone={refresh} />;
   if (hours) return <Hours onBack={() => setHours(false)} />;
 
   const view = applyQueue(state, queue);
   const waiting = queue.filter((p) => !p.error), refused = queue.filter((p) => p.error);
-  const start = () => (view.projects.length > 1 ? setAsk('obra') : punch('entrada', view.projects[0]?.id));
+  const sites = view.projects.map((p) => ({ ...p, ...(state.gps ? whereIs(spot, p) : {}) }))
+    .sort((a, b) => (a.metres ?? 1e9) - (b.metres ?? 1e9));
 
   if (busy) return <main className="pp-page pp-center" role="status"><div className="pp-spin" /><h1>Espere um momento…</h1></main>;
   if (done) return (
@@ -145,13 +165,30 @@ function Worker({ userId, userName }) {
   if (ask === 'obra') return (
     <main className="pp-page">
       <h1 className="pp-question">Em que obra está?</h1>
-      {view.projects.map((p) => <button key={p.id} className="pp-site" onClick={() => punch('entrada', p.id)}><b>{p.name}</b>{p.address && <span>{p.address}</span>}</button>)}
+      {state.gps && spot.lat == null && <p className="pp-warn">Não conseguimos confirmar onde está. Escolha a obra na mesma.</p>}
+      {sites.map((p) => (
+        <button key={p.id} className={`pp-site${p.location === 'fora' ? ' pp-site-far' : ''}`} onClick={() => (p.location === 'fora' ? setAsk({ far: p, kind: 'entrada' }) : punch('entrada', p.id, spot))}>
+          <b>{p.name}</b>{p.address && <span>{p.address}</span>}
+          {p.location === 'na_obra' && <em>Está aqui</em>}
+          {p.location === 'fora' && <span>Está longe desta obra ({far(p.metres)})</span>}
+        </button>
+      ))}
       <button className="pp-link" onClick={() => setAsk(null)}>Voltar atrás</button>
+    </main>
+  );
+  if (ask?.far) return (
+    <main className="pp-page pp-center" role="alert">
+      <h1 className="pp-question">Está longe da obra</h1>
+      <p><b>{ask.far.name}</b>{ask.far.address && <><br />{ask.far.address}</>}</p>
+      <p>Quando chegar à obra, carregue no botão verde.</p>
+      <button className="pp-big pp-green" onClick={() => (ask.kind === 'entrada' ? choose() : punch(ask.kind))}><span>Já cheguei</span></button>
+      <button className="pp-big pp-grey" onClick={() => setAsk(null)}><span>Voltar atrás</span></button>
     </main>
   );
   if (ask === 'saida') return (
     <main className="pp-page pp-center">
-      <h1 className="pp-question">Acabou o trabalho de hoje?</h1>
+      <h1 className="pp-question">Vai sair desta obra?</h1>
+      {view.project && <p>{view.project}</p>}
       <button className="pp-big pp-red" onClick={() => punch('saida')}><span>Sim, sair</span></button>
       <button className="pp-big pp-grey" onClick={() => setAsk(null)}><span>Não</span></button>
     </main>
@@ -172,14 +209,14 @@ function Worker({ userId, userName }) {
       {refused.map((p) => <div key={p.id} className="pp-error" role="alert"><b>{KIND[p.kind]} das {clock(p.at)} não foi aceite.</b> {p.error} <button onClick={() => { store.dismiss(p.id); setQueue(store.queue()); }}>Já avisei o escritório</button></div>)}
       <div className="pp-actions">
         {view.state === 'fora' && (view.projects.length
-          ? <button className="pp-big pp-green pp-huge" onClick={start}>{ICON.entrada}<span>Entrar</span></button>
-          : <p className="pp-warn">Ainda não tem nenhuma obra. Fale com o escritório.</p>)}
+          ? <button className="pp-big pp-green pp-huge" onClick={choose}>{ICON.entrada}<span>Entrar</span></button>
+          : <p className="pp-warn">Não há nenhuma obra em curso. Fale com o escritório.</p>)}
         {view.state === 'a_trabalhar' && <button className="pp-big pp-amber" onClick={() => punch('pausa')}>{ICON.pausa}<span>Pausa</span></button>}
         {view.state === 'pausa' && <button className="pp-big pp-green" onClick={() => punch('retoma')}>{ICON.retoma}<span>Voltar ao trabalho</span></button>}
         {view.state !== 'fora' && <button className="pp-big pp-red" onClick={() => setAsk('saida')}>{ICON.saida}<span>Sair</span></button>}
       </div>
       <button className="pp-hours" onClick={() => setHours(true)}>As minhas horas</button>
-      {state.gps && <p className="pp-note">A localização só é registada quando carrega num botão.</p>}
+      {state.gps && <p className="pp-note">A localização só é vista quando carrega num botão.</p>}
     </main>
   );
 }
@@ -204,7 +241,7 @@ function Register({ userName, onDone }) {
   );
 }
 
-function Info({ gps, onDone }) {
+function Info({ gps, saves, onDone }) {
   const [error, setError] = useState('');
   const accept = async () => {
     const { error: e } = await rpc('ponto_ack_info');
@@ -214,7 +251,9 @@ function Info({ gps, onDone }) {
     <main className="pp-page">
       <h1 className="pp-question">Antes de começar</h1>
       <ul className="pp-info">
-        <li>Quando carrega num botão, fica registada a hora{gps ? ' e o sítio onde está' : ''}.</li>
+        <li>Quando carrega num botão, fica registada a hora{saves ? ' e o sítio onde está' : ''}.</li>
+        {gps && <li>O telemóvel vê se está na obra. Longe da obra, não dá para entrar.</li>}
+        {gps && !saves && <li><b>O sítio onde está não sai do telemóvel.</b> O escritório só vê se estava na obra.</li>}
         {gps && <li><b>Não é seguido.</b> Entre um botão e outro, ninguém sabe onde está.</li>}
         {gps && <li>Se não autorizar a localização, pode picar o ponto na mesma.</li>}
         <li>Serve para contar as suas horas{gps ? ' e confirmar a obra' : ''}. Só o escritório vê.</li>

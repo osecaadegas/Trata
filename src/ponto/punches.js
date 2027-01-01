@@ -28,7 +28,7 @@ export function createPunchStore({ userId, rpc, storage = localStorage }) {
   const queue = () => read(storage, qKey, []);
   const cached = () => read(storage, sKey, null);
   const remember = (s) => { write(storage, sKey, s); return s; };
-  const args = (p) => ({ p_kind: p.kind, p_client_id: p.id, p_project_id: p.project || null, p_lat: p.lat ?? null, p_lng: p.lng ?? null, p_accuracy: p.accuracy ?? null, p_at: p.offline ? p.at : null });
+  const args = (p) => ({ p_kind: p.kind, p_client_id: p.id, p_project_id: p.project || null, p_lat: p.lat ?? null, p_lng: p.lng ?? null, p_accuracy: p.accuracy ?? null, p_at: p.offline ? p.at : null, p_location: p.location ?? null });
   const send = async (p) => {
     let res;
     try { res = await rpc('ponto_punch', args(p)); } catch (e) { res = { error: { message: e.message } }; }
@@ -86,6 +86,19 @@ export function locateOnce(geo = globalThis.navigator?.geolocation, timeout = 10
       { enableHighAccuracy: true, timeout, maximumAge: 0 },
     );
   });
+}
+
+const rad = (d) => (d * Math.PI) / 180;
+export const distance = (a, b) => Math.round(6371000 * 2 * Math.asin(Math.min(1, Math.sqrt(
+  Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2))));
+
+/** Compara o ponto com a obra aqui no telemóvel. Na dúvida (GPS pouco exato ou sem sinal) nunca diz que está longe. */
+export function whereIs(position, project) {
+  if (project?.lat == null) return { location: 'obra_sem_morada' };
+  if (position?.lat == null) return { location: 'sem_localizacao' };
+  const metres = distance(position, { lat: Number(project.lat), lng: Number(project.lng) });
+  if (metres <= project.radius_m) return { location: 'na_obra', metres };
+  return { location: metres - (position.accuracy || 0) <= project.radius_m ? 'impreciso' : 'fora', metres };
 }
 
 export const hm = (minutes) => {

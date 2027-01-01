@@ -27,6 +27,8 @@ h1, h2, p { margin: 0; }
 .pp-site { width: 100%; text-align: left; background: #1e293b; border: 3px solid #4ade80; border-radius: 20px; padding: 20px; min-height: 88px; display: grid; gap: 4px; }
 .pp-site b { font-size: 1.3rem; }
 .pp-site span { color: #cbd5e1; }
+.pp-site em { font-style: normal; font-weight: 700; color: #4ade80; }
+.pp-site-far { border-color: #475569; }
 .pp-hours { background: #1e293b; border-radius: 18px; min-height: 68px; font-weight: 700; }
 .pp-link, .pp-back { background: none; min-height: 52px; text-decoration: underline; }
 .pp-back { align-self: flex-start; text-decoration: none; font-weight: 700; padding: 0 12px 0 0; }

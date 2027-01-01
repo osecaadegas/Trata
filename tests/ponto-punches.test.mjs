@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createPunchStore, applyQueue, locateOnce } from "../src/ponto/punches.js";
+import { createPunchStore, applyQueue, locateOnce, whereIs } from "../src/ponto/punches.js";
 import { createServer } from "vite";
 
 const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
@@ -43,6 +43,16 @@ test("uma recusa é mostrada e não bloqueia as picagens seguintes", async () =>
   online = true; await store.flush();
   assert.deepEqual(store.queue().map((p) => [p.kind, p.error]), [["entrada", "Já tem uma entrada marcada."]]);
   await assert.rejects(store.punch({ kind: "entrada", position: {} }), { message: /Já tem/ });
+});
+
+test("a distância à obra é vista no telemóvel e na dúvida não bloqueia", () => {
+  const obra = { lat: "41.5350", lng: "-8.4408", radius_m: 200 };
+  const at = (lat, accuracy) => whereIs({ lat, lng: -8.4408, accuracy }, obra).location;
+  assert.equal(at(41.5351, 10), "na_obra");
+  assert.equal(at(41.56, 15), "fora");
+  assert.equal(at(41.5385, 400), "impreciso");
+  assert.equal(whereIs({}, obra).location, "sem_localizacao");
+  assert.equal(whereIs({ lat: 41, lng: -8 }, { lat: null }).location, "obra_sem_morada");
 });
 
 test("sem autorização de localização a picagem continua", async () => {

@@ -19,7 +19,7 @@ test("Projetos e Pica Ponto: picagens, horas, acertos e permissões", async () =
     } catch (e) { await db.exec("rollback"); throw e; }
   };
   const punch = async (uid, kind, o = {}) =>
-    (await as(uid, "select public.ponto_punch($1,$2,$3,$4,$5,$6,$7) r", [kind, o.client || randomUUID(), o.project || null, o.lat ?? null, o.lng ?? null, o.acc ?? null, o.at || null]))[0].r;
+    (await as(uid, "select public.ponto_punch($1,$2,$3,$4,$5,$6,$7,$8) r", [kind, o.client || randomUUID(), o.project || null, o.lat ?? null, o.lng ?? null, o.acc ?? null, o.at || null, o.loc || null]))[0].r;
   try {
     await db.query("insert into public.users(id,email,name,role) values($1,'angela@example.test','Angela','administrativo'),($2,'rui@example.test','Rui','user'),($3,'ana@example.test','Ana','user')", [ANGELA, RUI, ANA]);
     assert.deepEqual((await as(ANGELA, "select public.crm_access() r"))[0].r, { allowed: true, admin: false, obras: true });
@@ -40,19 +40,21 @@ test("Projetos e Pica Ponto: picagens, horas, acertos e permissões", async () =
     assert.equal((await db.query("select status from public.ponto_workers where user_id=$1", [ANA])).rows[0].status, "ativo");
 
     const mk = async (name) => (await as(ANGELA, "insert into public.crm_projects(name,latitude,longitude,radius_m,budget) values($1,41.5350,-8.4408,200,5000) returning id", [name]))[0].id;
-    const p1 = await mk("Obra A"), p2 = await mk("Obra B");
+    const p1 = await mk("Obra A");
     await assert.rejects(as(SELLER, "insert into public.crm_projects(name) values('x')"), /row-level security/);
     assert.equal((await as(SELLER, "select * from public.crm_projects")).length, 0);
-    await assert.rejects(punch(RUI, "entrada"), /obra atribuída/);
+    await as(ANGELA, "update public.crm_projects set status='pausado'");
+    await assert.rejects(punch(RUI, "entrada"), /não está em curso/);
+    await as(ANGELA, "update public.crm_projects set status='em_curso'");
     // GPS starts switched off; switching it on shows every worker the notice again.
     assert.equal((await as(RUI, "select public.ponto_my_state() r"))[0].r.gps, false);
     assert.equal((await as(RUI, "select public.ponto_ack_info() r"))[0].r.informed, true);
     await as(ADMIN, "update public.crm_settings set value=jsonb_set(value,'{gps}','true') where key='pica_ponto'");
     const on = (await as(RUI, "select public.ponto_my_state() r"))[0].r;
     assert.deepEqual([on.gps, on.informed], [true, false]);
-    await as(ANGELA, "select public.ponto_assign($1,$2,true)", [p1, RUI]);
+    await as(ADMIN, "update public.crm_settings set value=jsonb_set(value,'{guardar_coordenadas}','true') where key='pica_ponto'");
     let st = (await as(RUI, "select public.ponto_my_state() r"))[0].r;
-    assert.deepEqual(Object.keys(st.projects[0]).sort(), ["address", "id", "name"], "no budget or client data reaches the worker");
+    assert.deepEqual(Object.keys(st.projects[0]).sort(), ["address", "id", "lat", "lng", "name", "radius_m"], "no budget or client data reaches the worker");
 
     // State machine, single assigned project, location and retries.
     await assert.rejects(punch(RUI, "saida"), /entrada/);
@@ -64,13 +66,23 @@ test("Projetos e Pica Ponto: picagens, horas, acertos e permissões", async () =
     await assert.rejects(punch(RUI, "entrada"), /Já tem uma entrada/);
     await punch(RUI, "pausa", { lat: 41.56, lng: -8.44, acc: 15 });
     await assert.rejects(punch(RUI, "pausa"), /Já está em pausa/);
+    await assert.rejects(punch(RUI, "retoma", { lat: 41.56, lng: -8.44, acc: 15 }), /longe desta obra/);
     await punch(RUI, "retoma", { lat: 41.5385, lng: -8.4408, acc: 400 });
     assert.equal((await punch(RUI, "saida")).state, "fora");
     assert.deepEqual((await db.query("select location_status s from public.ponto_punches order by seq")).rows.map((r) => r.s), ["na_obra", "fora", "impreciso", "sem_localizacao"]);
 
-    // Two projects: the worker has to choose, and only among the assigned ones.
-    await as(ANGELA, "select public.ponto_assign($1,$2,true)", [p2, RUI]);
+    // Two projects in progress: the worker chooses, nobody has to assign anything.
+    const p2 = await mk("Obra B");
     await assert.rejects(punch(RUI, "entrada"), /Escolha a obra/);
+
+    // Without storing coordinates, only the phone's answer arrives; far away blocks starting, never leaving.
+    await as(ADMIN, "update public.crm_settings set value=jsonb_set(value,'{guardar_coordenadas}','false') where key='pica_ponto'");
+    await assert.rejects(punch(RUI, "entrada", { project: p2, loc: "fora" }), /longe desta obra/);
+    await punch(RUI, "entrada", { project: p2, loc: "na_obra", lat: 41.535, lng: -8.4408, acc: 5 });
+    await punch(RUI, "saida", { loc: "fora" });
+    await punch(RUI, "entrada", { project: p1, loc: "invented" });
+    await punch(RUI, "saida");
+    assert.deepEqual((await db.query("select location_status s,lat from public.ponto_punches order by seq desc limit 4")).rows.map((r) => [r.s, r.lat]), [["sem_localizacao", null], ["sem_localizacao", null], ["fora", null], ["na_obra", null]]);
 
     // Hours: fixed past days, entered directly as history.
     await db.exec("delete from public.ponto_punches");
@@ -118,9 +130,8 @@ test("Projetos e Pica Ponto: picagens, horas, acertos e permissões", async () =
 
     // Offline punches keep the phone time and are flagged; old or out-of-order ones are refused.
     await assert.rejects(punch(ANA, "entrada", { at: "2026-01-01T08:00:00Z" }), /antiga/);
-    await as(ANGELA, "select public.ponto_assign($1,$2,true)", [p1, ANA]);
     const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
-    await punch(ANA, "entrada", { at: t(5) });
+    await punch(ANA, "entrada", { at: t(5), project: p1 });
     await assert.rejects(punch(ANA, "saida", { at: t(6) }), /depois desta hora/);
     await punch(ANA, "saida", { at: t(1) });
     assert.ok((await db.query("select bool_and(offline) b from public.ponto_punches where worker_id=$1", [ANA])).rows[0].b);
@@ -130,7 +141,7 @@ test("Projetos e Pica Ponto: picagens, horas, acertos e permissões", async () =
 
     // GPS can be switched off for everyone; then no coordinates are stored at all.
     await db.exec("update public.crm_settings set value=jsonb_set(value,'{gps}','false') where key='pica_ponto'");
-    await punch(ANA, "entrada", { lat: 41.535, lng: -8.4408, acc: 5 });
+    await punch(ANA, "entrada", { project: p1, lat: 41.535, lng: -8.4408, acc: 5 });
     const last = (await db.query("select lat,location_status s from public.ponto_punches order by seq desc limit 1")).rows[0];
     assert.equal(last.lat, null); assert.equal(last.s, "desligada");
 

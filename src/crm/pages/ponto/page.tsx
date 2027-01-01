@@ -32,10 +32,10 @@ export default function PontoPage({ core }: { core: any; params?: any; searchPar
   const act = async (fn: () => Promise<unknown>, ok: string) => {
     try { await fn(); toast(ok); router.refresh(); } catch (e) { toast((e as Error).message, "err"); }
   };
-  const toggleGps = () => {
-    const gps = !setting.value.gps;
-    if (!window.confirm(gps ? "Ligar o registo da localização em cada picagem?" : "Desligar a localização? As picagens passam a guardar só a hora.")) return;
-    act(() => api("settings", { method: "PATCH", id: setting.id, body: { value: { ...setting.value, gps } } }), gps ? "Localização ligada." : "Localização desligada.");
+  const mode = !setting?.value.gps ? "off" : setting.value.guardar_coordenadas ? "save" : "check";
+  const setMode = (next: string) => {
+    if (next === mode || !window.confirm(next === "off" ? "Desligar a localização? Os trabalhadores passam a poder picar de qualquer lado." : "Mudar a localização? Cada trabalhador volta a ver o aviso antes de picar.")) return;
+    act(() => api("settings", { method: "PATCH", id: setting.id, body: { value: { ...setting.value, gps: next !== "off", guardar_coordenadas: next === "save" } } }), "Localização alterada.");
   };
   return (
     <div className="space-y-5">
@@ -60,7 +60,7 @@ export default function PontoPage({ core }: { core: any; params?: any; searchPar
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="A trabalhar agora" value={String(working.length)} hint={working.filter((w) => w.now.state === "pausa").length + " em pausa"} icon={<IconTeam />} />
         <StatCard label="Horas do mês" value={hm(listed.reduce((s, w) => s + w.worked + w.adjusted, 0))} icon={<IconClock />} color="#14b8a6" />
-        <StatCard label="Por conferir" value={String(alerts)} hint="Saídas em falta ou longe da obra" icon={<IconPin />} color={alerts ? "#f59e0b" : "#7cfa27"} />
+        <StatCard label="Por conferir" value={String(alerts)} hint="Saídas em falta ou fora da obra" icon={<IconPin />} color={alerts ? "#f59e0b" : "#7cfa27"} />
         <StatCard label="Trabalhadores ativos" value={String(workers.filter((w) => w.status === "ativo").length)} icon={<IconTeam />} color="#3b82f6" />
       </div>
       <SectionCard title="Horas por trabalhador" subtitle="Carregue num nome para ver os dias e acertar horas." bodyClass="!p-0">
@@ -80,8 +80,8 @@ export default function PontoPage({ core }: { core: any; params?: any; searchPar
                     <td className="px-5 py-3 font-bold text-t1">{hm(w.worked + w.adjusted)}</td>
                     <td className="px-5 py-3"><div className="flex flex-wrap gap-1">
                       {w.missing > 0 && <Badge size="sm" cls="bg-danger/15 text-[#fca5a5]" label={`${w.missing} sem saída`} />}
-                      {w.outside > 0 && <Badge size="sm" cls="bg-danger/15 text-[#fca5a5]" label={`${w.outside} longe da obra`} />}
-                      {w.no_location > 0 && <Badge size="sm" cls="bg-warn/15 text-[#fcd34d]" label={`${w.no_location} sem localização`} />}
+                      {w.outside > 0 && <Badge size="sm" cls="bg-danger/15 text-[#fca5a5]" label={`${w.outside} fora da obra`} />}
+                      {w.no_location > 0 && <Badge size="sm" cls="bg-warn/15 text-[#fcd34d]" label={`${w.no_location} por confirmar`} />}
                     </div></td>
                   </tr>
                 ))}
@@ -91,8 +91,19 @@ export default function PontoPage({ core }: { core: any; params?: any; searchPar
         )}
       </SectionCard>
       {access.admin && setting && (
-        <SectionCard title="Localização nas picagens" action={<button type="button" className="btn-ghost px-3 py-1.5 text-xs" onClick={toggleGps}>{setting.value.gps ? "Desligar" : "Ligar"}</button>}>
-          <p className="text-sm text-t3">{setting.value.gps ? `Ligada. Regista um ponto em cada picagem e apaga as coordenadas exatas ao fim de ${setting.value.guardar_coordenadas_dias || 30} dias.` : "Desligada. As picagens guardam só a hora e a obra."}</p>
+        <SectionCard title="Localização nas picagens" subtitle="Sair e fazer pausa funciona sempre. Sem sinal de GPS, a picagem fica por confirmar.">
+          <div className="space-y-2">
+            {[
+              ["off", "Só escolher a obra", "Não usa o GPS nem bloqueia ninguém."],
+              ["check", "Confirmar a obra sem guardar o local", "Longe da obra não dá para entrar. O ponto exato não sai do telemóvel."],
+              ["save", "Confirmar a obra e guardar as coordenadas", `Longe da obra não dá para entrar. As coordenadas são apagadas ao fim de ${setting.value.guardar_coordenadas_dias || 30} dias.`],
+            ].map(([value, label, hint]) => (
+              <label key={value} className="flex cursor-pointer items-start gap-3 rounded-lg p-2 text-sm hover:bg-white/5">
+                <input type="radio" name="localizacao" className="mt-0.5 size-4 accent-[#7cfa27]" checked={mode === value} onChange={() => setMode(value)} />
+                <span><b className="text-t1">{label}</b><br /><span className="text-t3">{hint}</span></span>
+              </label>
+            ))}
+          </div>
         </SectionCard>
       )}
       {open && <WorkerMonth worker={open} month={month} projects={core.projects || []} act={act} onClose={() => setOpen(null)} />}
@@ -108,7 +119,7 @@ function Pending({ worker, act }: { worker: any; act: any }) {
     <li className="grid items-end gap-3 py-3 sm:grid-cols-[1fr_1fr_auto]">
       <div><label className="label" htmlFor={"n" + worker.id}>Nome</label><input id={"n" + worker.id} className="field" value={name} onChange={(e) => setName(e.target.value)} /><p className="mt-1 text-xs text-t4">{worker.email}</p></div>
       <div className="sm:mb-5"><label className="label" htmlFor={"c" + worker.id}>Empresa que o emprega</label><input id={"c" + worker.id} className="field" value={company} onChange={(e) => setCompany(e.target.value)} /></div>
-      <div className="flex gap-2 sm:mb-5"><button type="button" className="btn-primary px-4 py-2 text-sm" onClick={() => set("ativo", "Trabalhador aprovado. Falta escolher a obra dele em Projetos.")}>Aprovar</button><button type="button" className="btn-ghost px-4 py-2 text-sm" onClick={() => set("inativo", "Pedido recusado.")}>Recusar</button></div>
+      <div className="flex gap-2 sm:mb-5"><button type="button" className="btn-primary px-4 py-2 text-sm" onClick={() => set("ativo", "Trabalhador aprovado.")}>Aprovar</button><button type="button" className="btn-ghost px-4 py-2 text-sm" onClick={() => set("inativo", "Pedido recusado.")}>Recusar</button></div>
     </li>
   );
 }
@@ -160,8 +171,7 @@ export function WorkerMonth({ worker, month, projects, act, onClose, initial = n
 }
 
 function AdjustForm({ worker, day, max, projects, onSave, onCancel }: any) {
-  const mine = projects.filter((p: any) => worker.project_ids.includes(p.id));
-  const options = mine.length ? mine : projects;
+  const options = projects;
   const [v, setV] = useState({ day, sign: "1", time: "", project: options[0]?.id || "", reason: "" });
   const [error, setError] = useState("");
   const set = (k: string) => (e: any) => setV((s) => ({ ...s, [k]: e.target.value }));

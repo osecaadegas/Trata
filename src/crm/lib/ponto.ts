@@ -74,9 +74,9 @@ export function parseDuration(text: string): number | null {
 }
 export const LOCATION: Record<string, { label: string; cls: string }> = {
   na_obra: { label: "Na obra", cls: "bg-accent/15 text-accent" },
-  fora: { label: "Longe da obra", cls: "bg-danger/15 text-[#fca5a5]" },
+  fora: { label: "Fora da obra", cls: "bg-danger/15 text-[#fca5a5]" },
   impreciso: { label: "GPS pouco exato", cls: "bg-warn/15 text-[#fcd34d]" },
-  sem_localizacao: { label: "Sem localização", cls: "bg-warn/15 text-[#fcd34d]" },
+  sem_localizacao: { label: "Por confirmar", cls: "bg-warn/15 text-[#fcd34d]" },
   obra_sem_morada: { label: "Obra sem ponto no mapa", cls: "bg-white/5 text-t3" },
   desligada: { label: "GPS desligado", cls: "bg-white/5 text-t3" },
 };

@@ -80,6 +80,8 @@ O módulo Comunicações regista o histórico e não envia mensagens por e-mail,
 - `/crm/projetos` e `/crm/ponto` só aparecem a administradores e à função `administrativo` (`crm_access().obras`).
 - `/pica-ponto` é uma página separada (`pica-ponto.html`, `src/ponto`), instalável no telemóvel. O trabalhador entra com Google, pede acesso e fica com a função `trabalhador` depois de aprovado.
 - As horas calculam-se sempre na base de dados (funções `ponto_*`). As picagens nunca se alteram: corrigem-se com acertos, que têm autor e motivo.
-- A localização é um único ponto, pedido ao carregar num botão, e é facultativa. As coordenadas são apagadas ao fim de `crm_settings.pica_ponto.guardar_coordenadas_dias`; `gps: false` desliga a recolha.
+- O trabalhador escolhe a obra ao entrar; aparecem-lhe todas as que estão `em_curso`. `ponto_assignments` está sem uso.
+- A localização é um único ponto, pedido ao carregar num botão. Com `crm_settings.pica_ponto.gps` ligado, longe da obra não se marca entrada nem regresso da pausa; pausa e saída passam sempre. Sem sinal ou sem autorização, a picagem é aceite e fica por confirmar.
+- `guardar_coordenadas: false` compara a distância só no telemóvel; `true` guarda também o ponto exato, apagado ao fim de `guardar_coordenadas_dias`.
 - Sem rede, a picagem fica numa fila no telemóvel e é enviada mais tarde com o mesmo identificador.
-- Ordem de publicação: primeiro as migrações `20270101004821`, `20270101004936`, `20270101005945` e `20270101010214`, depois o site. Entre as duas coisas, a lista de contas da gestão de utilizadores fica incompleta.
+- Ordem de publicação: primeiro as migrações `20270101004821`, `20270101004936`, `20270101005945`, `20270101010214` e `20270101011545`, depois o site. Entre as duas coisas, a lista de contas da gestão de utilizadores fica incompleta.
