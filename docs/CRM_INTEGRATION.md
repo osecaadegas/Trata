@@ -82,4 +82,4 @@ O módulo Comunicações regista o histórico e não envia mensagens por e-mail,
 - As horas calculam-se sempre na base de dados (funções `ponto_*`). As picagens nunca se alteram: corrigem-se com acertos, que têm autor e motivo.
 - A localização é um único ponto, pedido ao carregar num botão, e é facultativa. As coordenadas são apagadas ao fim de `crm_settings.pica_ponto.guardar_coordenadas_dias`; `gps: false` desliga a recolha.
 - Sem rede, a picagem fica numa fila no telemóvel e é enviada mais tarde com o mesmo identificador.
-- Ordem de publicação: primeiro as migrações `20270101004821` e `20270101004936`, depois o site. Entre as duas coisas, a lista de contas da gestão de utilizadores fica incompleta.
+- Ordem de publicação: primeiro as migrações `20270101004821`, `20270101004936` e `20270101005945`, depois o site. Entre as duas coisas, a lista de contas da gestão de utilizadores fica incompleta.

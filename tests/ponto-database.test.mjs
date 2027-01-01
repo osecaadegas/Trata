@@ -152,7 +152,11 @@ test("Contas: o público só vê os contactos dos vendedores", async () => {
   };
   try {
     const emails = (rows) => rows.map((r) => r.email).sort();
+    assert.deepEqual(emails(await as("anon", null, "select email from public.users")), ["seller@example.test"]);
+    // An admin is only public while responsible for a published property.
+    await db.query("update public.properties set seller_id=$1", [ADMIN]);
     assert.deepEqual(emails(await as("anon", null, "select email from public.users")), ["admin@example.test", "seller@example.test"]);
+    await db.query("update public.properties set seller_id=$1", [SELLER]);
     await assert.rejects(as("anon", null, "select updated_at from public.users"), /permission denied/);
     assert.deepEqual(emails(await as("authenticated", CUSTOMER, "select email from public.users where role='user'")), ["customer@example.test"]);
     assert.equal((await as("authenticated", SELLER, "select * from public.users")).length, 3);

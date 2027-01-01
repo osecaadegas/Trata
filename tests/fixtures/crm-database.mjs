@@ -42,7 +42,7 @@ export async function setup() {
   const db = new PGlite();
   await db.exec(fixture);
   await db.exec(migration);
-  for (const suffix of ['_add_inquiry_privacy_consent.sql', '_hydrate_web_leads_and_sales_alerts.sql', '_projetos_e_pica_ponto.sql', '_proteger_contas.sql']) {
+  for (const suffix of ['_add_inquiry_privacy_consent.sql', '_hydrate_web_leads_and_sales_alerts.sql', '_projetos_e_pica_ponto.sql', '_proteger_contas.sql', '_contactos_publicos_so_de_vendedores.sql']) {
     const file = fs.readdirSync(new URL('../../supabase/migrations/', import.meta.url)).find(f => f.endsWith(suffix));
     if (file) await db.exec(fs.readFileSync(new URL('../../supabase/migrations/' + file, import.meta.url), 'utf8'));
   }
