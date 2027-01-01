@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createPunchStore, applyQueue, locateOnce, whereIs } from "../src/ponto/punches.js";
+import { createPunchStore, applyQueue, inkEnough, inkPath, locateOnce, whereIs } from "../src/ponto/punches.js";
 import { createServer } from "vite";
 
 const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
@@ -53,6 +53,14 @@ test("a distância à obra é vista no telemóvel e na dúvida não bloqueia", (
   assert.equal(at(41.5385, 400), "impreciso");
   assert.equal(whereIs({}, obra).location, "sem_localizacao");
   assert.equal(whereIs({ lat: 41, lng: -8 }, { lat: null }).location, "obra_sem_morada");
+});
+
+test("um toque ou um risco pequeno não conta como assinatura", () => {
+  assert.equal(inkEnough([]), false);
+  assert.equal(inkEnough([[[10, 10]], [[10, 20], [30, 30]]]), false);
+  const ok = [[[10, 10], [200, 200], [300, 20], [310, 180]], [[400, 100]]];
+  assert.equal(inkEnough(ok), true);
+  assert.match(inkPath(ok), /^M[ML0-9 ]+$/);
 });
 
 test("sem autorização de localização a picagem continua", async () => {

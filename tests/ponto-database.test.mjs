@@ -48,10 +48,28 @@ test("Projetos e Pica Ponto: picagens, horas, acertos e permissões", async () =
     await as(ANGELA, "update public.crm_projects set status='em_curso'");
     // GPS starts switched off; switching it on shows every worker the notice again.
     assert.equal((await as(RUI, "select public.ponto_my_state() r"))[0].r.gps, false);
-    assert.equal((await as(RUI, "select public.ponto_ack_info() r"))[0].r.informed, true);
+    const state = async () => (await as(RUI, "select public.ponto_my_state() r"))[0].r;
+    const ink = "M10 10" + "L20 30L40 12".repeat(5);
+    const sign = async (version, signature = ink) => (await as(RUI, "select public.ponto_sign_rules($1,$2) r", [version, signature]))[0].r;
+    const first = await state();
+    assert.ok(!first.informed && !first.rules.join().includes("sítio"));
+    await assert.rejects(sign(first.rules_version, ""), /Assine com o dedo/);
+    await assert.rejects(sign(first.rules_version, ink + '"><script>'), /Assine com o dedo/);
+    await assert.rejects(sign("outra"), /regras mudaram/);
+    assert.equal((await sign(first.rules_version)).informed, true);
+    await sign(first.rules_version); // repeating never adds a second one
+    const signed = (await as(ANGELA, "select public.ponto_worker_signatures($1) r", [RUI]))[0].r;
+    assert.equal(signed.length, 1);
+    assert.deepEqual([signed[0].name, signed[0].email, signed[0].rules, signed[0].signature], ["Rui Silva", "rui@example.test", first.rules.join("\n"), ink]);
+    await assert.rejects(as(RUI, "select public.ponto_worker_signatures($1)", [RUI]), /permissão/);
+    await assert.rejects(as(ANGELA, "select * from public.ponto_signatures"), /permission denied/);
+    await assert.rejects(db.exec("update public.ponto_signatures set name='x'"), /não podem ser alteradas/);
+    await assert.rejects(db.exec("delete from public.ponto_signatures"), /não podem ser alteradas/);
     await as(ADMIN, "update public.crm_settings set value=jsonb_set(value,'{gps}','true') where key='pica_ponto'");
     const on = (await as(RUI, "select public.ponto_my_state() r"))[0].r;
     assert.deepEqual([on.gps, on.informed], [true, false]);
+    await assert.rejects(sign(first.rules_version), /regras mudaram/);
+    assert.equal((await sign(on.rules_version)).informed, true);
     await as(ADMIN, "update public.crm_settings set value=jsonb_set(value,'{guardar_coordenadas}','true') where key='pica_ponto'");
     let st = (await as(RUI, "select public.ponto_my_state() r"))[0].r;
     assert.deepEqual(Object.keys(st.projects[0]).sort(), ["address", "id", "lat", "lng", "name", "radius_m"], "no budget or client data reaches the worker");
@@ -135,6 +153,8 @@ test("Projetos e Pica Ponto: picagens, horas, acertos e permissões", async () =
     await assert.rejects(punch(ANA, "saida", { at: t(6) }), /depois desta hora/);
     await punch(ANA, "saida", { at: t(1) });
     assert.ok((await db.query("select bool_and(offline) b from public.ponto_punches where worker_id=$1", [ANA])).rows[0].b);
+    await ins(ANA, p1, "entrada", "2026-10-01T08:00:00Z");
+    assert.equal((await db.query("select private.ponto_purge_coordinates() n")).rows[0].n, 1);
     // Exact coordinates older than the limit were erased by the last punch; the result stays.
     const old = (await db.query("select count(lat)::int n,count(location_status)::int s from public.ponto_punches where at<now()-interval '30 days'")).rows[0];
     assert.equal(old.n, 0); assert.ok(old.s > 0);

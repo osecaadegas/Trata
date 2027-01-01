@@ -83,5 +83,6 @@ O módulo Comunicações regista o histórico e não envia mensagens por e-mail,
 - O trabalhador escolhe a obra ao entrar; aparecem-lhe todas as que estão `em_curso`. `ponto_assignments` está sem uso.
 - A localização é um único ponto, pedido ao carregar num botão. Com `crm_settings.pica_ponto.gps` ligado, longe da obra não se marca entrada nem regresso da pausa; pausa e saída passam sempre. Sem sinal ou sem autorização, a picagem é aceite e fica por confirmar.
 - `guardar_coordenadas: false` compara a distância só no telemóvel; `true` guarda também o ponto exato, apagado ao fim de `guardar_coordenadas_dias`.
+- As regras vêm de `private.ponto_rules`. O trabalhador assina com o dedo cada versão do texto; `ponto_signatures` guarda o texto, a pessoa, a hora e o desenho, e não se altera. Mudar o texto ou o modo de localização pede nova assinatura a todos.
 - Sem rede, a picagem fica numa fila no telemóvel e é enviada mais tarde com o mesmo identificador.
-- Ordem de publicação: primeiro as migrações `20270101004821`, `20270101004936`, `20270101005945`, `20270101010214` e `20270101011545`, depois o site. Entre as duas coisas, a lista de contas da gestão de utilizadores fica incompleta.
+- Ordem de publicação: primeiro as migrações `20270101004821`, `20270101004936`, `20270101005945`, `20270101010214`, `20270101011545`, `20270101012316` e `20270101012317`, depois o site. Entre as duas coisas, a lista de contas da gestão de utilizadores fica incompleta.

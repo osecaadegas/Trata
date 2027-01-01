@@ -136,6 +136,7 @@ export function WorkerMonth({ worker, month, projects, act, onClose, initial = n
         <button type="button" className="btn-primary px-3.5 py-2 text-sm" onClick={() => setAdjust(month === thisMonth() ? today : month + "-01")}>Acertar horas</button>
         <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={() => window.confirm(worker.status === "ativo" ? "Desligar este trabalhador? Deixa de poder picar o ponto. As horas ficam guardadas." : "Voltar a ligar este trabalhador?") && run(async () => { await ponto("set_worker", { p_worker: worker.id, p_status: worker.status === "ativo" ? "inativo" : "ativo" }); onClose(); }, "Guardado.")}>{worker.status === "ativo" ? "Desligar trabalhador" : "Ligar trabalhador"}</button>
       </div>
+      <Signature worker={worker.id} />
       {adjust && <AdjustForm key={adjust} worker={worker} day={adjust} max={today} projects={projects} onCancel={() => setAdjust(null)} onSave={(args: any) => run(async () => { await ponto("adjust", args); setAdjust(null); }, "Horas acertadas. O trabalhador vê este acerto.")} />}
       {!data && !error && <p className="text-sm text-t3">A carregar…</p>}
       {data?.days.length === 0 && <p className="text-sm text-t3">Sem horas neste mês.</p>}
@@ -192,5 +193,46 @@ function AdjustForm({ worker, day, max, projects, onSave, onCancel }: any) {
       {error && <p role="alert" className="text-sm text-red-200 sm:col-span-4">{error}</p>}
       <div className="flex justify-end gap-2 sm:col-span-4"><button type="button" className="btn-ghost px-4 py-2 text-sm" onClick={onCancel}>Cancelar</button><button type="submit" className="btn-primary px-4 py-2 text-sm">Guardar acerto</button></div>
     </form>
+  );
+}
+
+const stamp = (at: string) => new Date(at).toLocaleString("pt-PT", { dateStyle: "long", timeStyle: "medium", timeZone: "Europe/Lisbon" });
+
+/** Comprovativo das regras assinadas. Imprime-se, ou guarda-se em PDF, a partir de uma janela própria. */
+function Signature({ worker }: { worker: string }) {
+  const { data, error } = usePonto<any[]>("worker_signatures", { p_worker: worker });
+  const [open, setOpen] = useState(false);
+  if (error) return <p role="alert" className="mb-3 text-sm text-red-200">{error}</p>;
+  if (!data) return null;
+  if (!data.length) return <p className="mb-4 text-sm text-[#fcd34d]">Ainda não assinou as regras. A app pede a assinatura quando ele abrir o Pica Ponto.</p>;
+  const print = (id: string) => {
+    const source = document.getElementById("sig-" + id);
+    const win = window.open("", "_blank");
+    if (!source || !win) return toast("O navegador bloqueou a janela. Autorize as janelas deste site.", "err");
+    win.document.title = "Regras assinadas do Pica Ponto";
+    const style = win.document.createElement("style");
+    style.textContent = "body{font:15px/1.5 system-ui,sans-serif;color:#111;max-width:720px;margin:32px auto;padding:0 20px}svg{width:360px;height:144px;border-bottom:1px solid #999}small{word-break:break-all;color:#555}";
+    win.document.head.append(style);
+    win.document.body.append(win.document.importNode(source, true));
+    win.focus();
+    win.print();
+  };
+  return (
+    <div className="mb-4 text-sm text-t3">
+      Regras assinadas em {stamp(data[0].signed_at)}. <button type="button" className="text-accent" onClick={() => setOpen(!open)}>{open ? "Fechar" : "Ver assinatura"}</button>
+      {open && data.map((s) => (
+        <div key={s.id} className="mt-3 rounded-xl bg-white p-5 text-[#111]">
+          <div id={"sig-" + s.id}>
+            <h3><b>Regras do Pica Ponto, lidas e assinadas</b></h3>
+            <p>{s.name} ({s.email}){s.company ? `, ${s.company}` : ""}</p>
+            <ul className="my-3 list-disc space-y-1 pl-5">{s.rules.split("\n").map((r: string) => <li key={r}>{r.replaceAll("**", "")}</li>)}</ul>
+            <svg viewBox="0 0 600 240" width="360" height="144" role="img" aria-label="Assinatura"><path d={s.signature} fill="none" stroke="#111" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <p>Assinado com o dedo no ecrã em {stamp(s.signed_at)} (hora de Portugal), com sessão iniciada na conta Google {s.email}.</p>
+            <small>Código do texto assinado (SHA-256): {s.rules_version}</small>
+          </div>
+          <button type="button" className="mt-3 rounded-lg bg-[#111] px-3 py-2 text-xs text-white" onClick={() => print(s.id)}>Imprimir ou guardar em PDF</button>
+        </div>
+      ))}
+    </div>
   );
 }

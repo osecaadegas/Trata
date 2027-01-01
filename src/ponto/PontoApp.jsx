@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { applyQueue, clock, createPunchStore, hm, locateOnce, whereIs } from './punches';
+import { applyQueue, clock, createPunchStore, hm, inkEnough, inkPath, locateOnce, whereIs } from './punches';
 
 const LAST_USER = 'pica-ponto:utilizador';
 const KIND = { entrada: 'Entrada', pausa: 'Pausa', retoma: 'Voltou da pausa', saida: 'Saída' };
@@ -145,7 +145,7 @@ function Worker({ userId, userName }) {
   if (state.status === 'nao_registado') return <Register userName={userName} onDone={refresh} />;
   if (state.status === 'pendente') return <Message title="Pedido enviado"><p>O escritório ainda tem de aprovar a sua conta. Quando estiver pronta, abra esta página outra vez.</p><button className="pp-big pp-grey" onClick={refresh}><span>Já me aprovaram</span></button></Message>;
   if (state.status !== 'ativo') return <Message title="Conta desligada"><p>Fale com o escritório.</p></Message>;
-  if (!state.informed) return <Info gps={state.gps} saves={state.guardar} onDone={refresh} />;
+  if (!state.informed && state.rules) return <Info key={state.rules_version} state={state} onDone={refresh} />;
   if (hours) return <Hours onBack={() => setHours(false)} />;
 
   const view = applyQueue(state, queue);
@@ -216,10 +216,11 @@ function Worker({ userId, userName }) {
         {view.state !== 'fora' && <button className="pp-big pp-red" onClick={() => setAsk('saida')}>{ICON.saida}<span>Sair</span></button>}
       </div>
       <button className="pp-hours" onClick={() => setHours(true)}>As minhas horas</button>
-      <details className="pp-rules">
+      {state.rules && <details className="pp-rules">
         <summary>Ler as regras</summary>
-        <Rules gps={state.gps} saves={state.guardar} />
-      </details>
+        <Rules rules={state.rules} />
+        {state.signed_at && <p className="pp-center-text">Assinado por si em {new Date(state.signed_at).toLocaleDateString('pt-PT', { timeZone: 'Europe/Lisbon' })}, às {clock(state.signed_at)}.</p>}
+      </details>}
     </main>
   );
 }
@@ -244,36 +245,58 @@ function Register({ userName, onDone }) {
   );
 }
 
-// As mesmas regras no primeiro aviso e, depois de aceites, minimizadas no ecrã principal.
-function Rules({ gps, saves }) {
+// As mesmas regras no primeiro aviso e, depois de assinadas, minimizadas no ecrã principal.
+const Rules = ({ rules }) => (
+  <ul className="pp-info">{rules.map((rule) => <li key={rule}>{rule.split('**').map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</li>)}</ul>
+);
+
+// Guarda só o desenho, em coordenadas de 600 x 240.
+function SignaturePad({ strokes, setStrokes }) {
+  const drawing = useRef(false);
+  const point = (e) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const fit = (v, max) => Math.max(0, Math.min(max, Math.round(v * max)));
+    return [fit((e.clientX - box.left) / box.width, 600), fit((e.clientY - box.top) / box.height, 240)];
+  };
+  const down = (e) => { e.currentTarget.setPointerCapture?.(e.pointerId); drawing.current = true; const p = point(e); setStrokes((s) => [...s, [p]]); };
+  const move = (e) => {
+    if (!drawing.current) return;
+    const p = point(e);
+    setStrokes((s) => {
+      const last = s.at(-1), [x, y] = last.at(-1);
+      return Math.hypot(p[0] - x, p[1] - y) < 4 ? s : [...s.slice(0, -1), [...last, p]];
+    });
+  };
+  const up = () => { drawing.current = false; };
   return (
-    <ul className="pp-info">
-      <li>Carregue em <b>Entrar</b> quando chega à obra e em <b>Sair</b> quando vai embora. Nas pausas, carregue em <b>Pausa</b> e depois em <b>Voltar ao trabalho</b>.</li>
-      <li>Se mudar de obra, saia de uma e entre na outra.</li>
-      {gps && <li><b>Longe da obra não dá para entrar</b> nem para voltar da pausa. Fazer pausa e sair dá sempre.</li>}
-      <li>Quando carrega num botão, fica registada a hora{saves ? ' e o sítio onde está. O sítio exato é apagado ao fim de 30 dias' : ''}.</li>
-      {gps && !saves && <li><b>O sítio onde está não sai do telemóvel.</b> O escritório só vê se estava na obra.</li>}
-      {gps && <li><b>Não é seguido.</b> Entre um botão e outro, ninguém sabe onde está.</li>}
-      {gps && <li>Se não autorizar a localização, pode picar o ponto na mesma. O escritório vê que ficou por confirmar.</li>}
-      <li>Sem internet também funciona. Fica guardado no telemóvel e segue depois.</li>
-      <li>Serve para contar as suas horas{gps ? ' e confirmar a obra' : ''}. Só o escritório vê.</li>
-      <li>Se se enganar ou esquecer, avise o escritório. Em <b>As minhas horas</b> vê as horas e todos os acertos feitos.</li>
-    </ul>
+    <svg className="pp-sign" viewBox="0 0 600 240" role="img" aria-label="Quadro para assinar com o dedo" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <line x1="40" y1="190" x2="560" y2="190" stroke="#94a3b8" strokeWidth="2" strokeDasharray="8 8" />
+      <path d={inkPath(strokes)} fill="none" stroke="#0f172a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-function Info({ gps, saves, onDone }) {
+function Info({ state, onDone }) {
   const [error, setError] = useState('');
+  const [strokes, setStrokes] = useState([]);
+  const [busy, setBusy] = useState(false);
   const accept = async () => {
-    const { error: e } = await rpc('ponto_ack_info');
-    if (e) setError('Sem ligação. Tente outra vez.'); else onDone();
+    if (!inkEnough(strokes)) { setError('Falta assinar. Escreva o seu nome com o dedo no quadro branco.'); return; }
+    setBusy(true); setError('');
+    const { error: e } = await rpc('ponto_sign_rules', { p_version: state.rules_version, p_signature: inkPath(strokes) });
+    setBusy(false);
+    if (e) setError(e.code === 'P0001' ? e.message : 'Sem ligação. Tente outra vez.');
+    if (!e || e.code === 'P0001') onDone();
   };
   return (
     <main className="pp-page">
       <h1 className="pp-question">Antes de começar</h1>
-      <Rules gps={gps} saves={saves} />
-      <button className="pp-big pp-green" onClick={accept}><span>Li e concordo</span></button>
+      <Rules rules={state.rules} />
+      <h2 className="pp-question">Assine aqui com o dedo</h2>
+      <SignaturePad strokes={strokes} setStrokes={(s) => { setError(''); setStrokes(s); }} />
+      <p className="pp-signer"><span>{state.name}</span>{strokes.length > 0 && <button onClick={() => setStrokes([])}>Apagar e repetir</button>}</p>
       {error && <p role="alert" className="pp-error">{error}</p>}
+      <button className="pp-big pp-green" onClick={accept} disabled={busy}><span>{busy ? 'A guardar…' : 'Li, concordo e assino'}</span></button>
     </main>
   );
 }

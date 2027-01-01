@@ -65,3 +65,7 @@ input { width: 100%; min-height: 68px; border-radius: 16px; border: 3px solid #9
 .pp-rules summary::-webkit-details-marker { display: none; }
 .pp-rules summary::after { content: ' ▾'; }
 .pp-rules[open] summary::after { content: ' ▴'; }
+.pp-sign { width: 100%; aspect-ratio: 5 / 2; background: #fff; border-radius: 18px; touch-action: none; display: block; cursor: crosshair; }
+.pp-signer { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; }
+.pp-signer button { background: none; text-decoration: underline; min-height: 52px; }
+.pp-center-text { text-align: center; margin-top: 14px; }

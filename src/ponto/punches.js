@@ -106,3 +106,8 @@ export const hm = (minutes) => {
   return `${minutes < 0 ? '-' : ''}${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 };
 export const clock = (at) => new Date(at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon' });
+
+/** A assinatura: traços em coordenadas inteiras, sem tempos nem pressão. */
+export const inkPath = (strokes) => strokes.map((s) => s.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('') + (s.length === 1 ? `L${s[0][0]} ${s[0][1]}` : '')).join('');
+/** Um toque ou um risco curto não é uma assinatura. */
+export const inkEnough = (strokes) => strokes.reduce((t, s) => t + s.slice(1).reduce((d, p, i) => d + Math.hypot(p[0] - s[i][0], p[1] - s[i][1]), 0), 0) > 250 && inkPath(strokes).length >= 40;
