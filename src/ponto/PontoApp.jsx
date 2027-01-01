@@ -216,7 +216,10 @@ function Worker({ userId, userName }) {
         {view.state !== 'fora' && <button className="pp-big pp-red" onClick={() => setAsk('saida')}>{ICON.saida}<span>Sair</span></button>}
       </div>
       <button className="pp-hours" onClick={() => setHours(true)}>As minhas horas</button>
-      {state.gps && <p className="pp-note">A localização só é vista quando carrega num botão.</p>}
+      <details className="pp-rules">
+        <summary>Ler as regras</summary>
+        <Rules gps={state.gps} saves={state.guardar} />
+      </details>
     </main>
   );
 }
@@ -241,6 +244,24 @@ function Register({ userName, onDone }) {
   );
 }
 
+// As mesmas regras no primeiro aviso e, depois de aceites, minimizadas no ecrã principal.
+function Rules({ gps, saves }) {
+  return (
+    <ul className="pp-info">
+      <li>Carregue em <b>Entrar</b> quando chega à obra e em <b>Sair</b> quando vai embora. Nas pausas, carregue em <b>Pausa</b> e depois em <b>Voltar ao trabalho</b>.</li>
+      <li>Se mudar de obra, saia de uma e entre na outra.</li>
+      {gps && <li><b>Longe da obra não dá para entrar</b> nem para voltar da pausa. Fazer pausa e sair dá sempre.</li>}
+      <li>Quando carrega num botão, fica registada a hora{saves ? ' e o sítio onde está. O sítio exato é apagado ao fim de 30 dias' : ''}.</li>
+      {gps && !saves && <li><b>O sítio onde está não sai do telemóvel.</b> O escritório só vê se estava na obra.</li>}
+      {gps && <li><b>Não é seguido.</b> Entre um botão e outro, ninguém sabe onde está.</li>}
+      {gps && <li>Se não autorizar a localização, pode picar o ponto na mesma. O escritório vê que ficou por confirmar.</li>}
+      <li>Sem internet também funciona. Fica guardado no telemóvel e segue depois.</li>
+      <li>Serve para contar as suas horas{gps ? ' e confirmar a obra' : ''}. Só o escritório vê.</li>
+      <li>Se se enganar ou esquecer, avise o escritório. Em <b>As minhas horas</b> vê as horas e todos os acertos feitos.</li>
+    </ul>
+  );
+}
+
 function Info({ gps, saves, onDone }) {
   const [error, setError] = useState('');
   const accept = async () => {
@@ -250,16 +271,8 @@ function Info({ gps, saves, onDone }) {
   return (
     <main className="pp-page">
       <h1 className="pp-question">Antes de começar</h1>
-      <ul className="pp-info">
-        <li>Quando carrega num botão, fica registada a hora{saves ? ' e o sítio onde está' : ''}.</li>
-        {gps && <li>O telemóvel vê se está na obra. Longe da obra, não dá para entrar.</li>}
-        {gps && !saves && <li><b>O sítio onde está não sai do telemóvel.</b> O escritório só vê se estava na obra.</li>}
-        {gps && <li><b>Não é seguido.</b> Entre um botão e outro, ninguém sabe onde está.</li>}
-        {gps && <li>Se não autorizar a localização, pode picar o ponto na mesma.</li>}
-        <li>Serve para contar as suas horas{gps ? ' e confirmar a obra' : ''}. Só o escritório vê.</li>
-        <li>Pode ver aqui as suas horas e todos os acertos feitos.</li>
-      </ul>
-      <button className="pp-big pp-green" onClick={accept}><span>Percebi</span></button>
+      <Rules gps={gps} saves={saves} />
+      <button className="pp-big pp-green" onClick={accept}><span>Li e concordo</span></button>
       {error && <p role="alert" className="pp-error">{error}</p>}
     </main>
   );

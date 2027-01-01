@@ -32,7 +32,6 @@ h1, h2, p { margin: 0; }
 .pp-hours { background: #1e293b; border-radius: 18px; min-height: 68px; font-weight: 700; }
 .pp-link, .pp-back { background: none; min-height: 52px; text-decoration: underline; }
 .pp-back { align-self: flex-start; text-decoration: none; font-weight: 700; padding: 0 12px 0 0; }
-.pp-note { text-align: center; color: #cbd5e1; font-size: .85rem; }
 .pp-warn, .pp-error { border-radius: 14px; padding: 12px 14px; }
 .pp-warn { background: #422006; color: #fde68a; }
 .pp-error { background: #7f1d1d; color: #fff; }
@@ -61,3 +60,8 @@ input { width: 100%; min-height: 68px; border-radius: 16px; border: 3px solid #9
 .pp-day em { color: #cbd5e1; font-style: normal; font-size: .8rem; margin-left: 8px; }
 .pp-adjust { color: #bbf7d0; }
 @media (prefers-reduced-motion: reduce) { .pp-spin { animation-duration: 3s; } }
+.pp-rules { width: 100%; }
+.pp-rules summary { cursor: pointer; min-height: 52px; padding: 14px; text-align: center; text-decoration: underline; list-style: none; }
+.pp-rules summary::-webkit-details-marker { display: none; }
+.pp-rules summary::after { content: ' ▾'; }
+.pp-rules[open] summary::after { content: ' ▴'; }
