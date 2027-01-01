@@ -33,7 +33,7 @@ export default function CrmApp() {
   const { user, loading, logout } = useAuth();
   const [login, setLogin] = useState(false),
     [core, setCore] = useState<any>(null),
-    [access, setAccess] = useState({ allowed: false, admin: false }),
+    [access, setAccess] = useState<any>({ allowed: false, admin: false }),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(true),
     [version, setVersion] = useState(0),
@@ -69,7 +69,7 @@ export default function CrmApp() {
         if (!active) return;
         setAccess(next);
         if (next.allowed) {
-          const data = await loadCore();
+          const data = await loadCore(next.obras);
           if (active) setCore(data);
         }
       } catch (e) {
@@ -85,7 +85,7 @@ export default function CrmApp() {
   useEffect(() => {
     let active = true;
     if (!user || !access.allowed) return;
-    loadCore()
+    loadCore(access.obras)
       .then((data) => {
         if (active) {
           setCore(data);
@@ -180,7 +180,9 @@ export default function CrmApp() {
     );
   if (!core) return panel(error || "A carregar dados…");
   const stats = dashboard(core),
-    restricted = ["equipa", "configuracoes"].includes(section) && !access.admin;
+    restricted =
+      (["equipa", "configuracoes"].includes(section) && !access.admin) ||
+      (["projetos", "ponto"].includes(section) && !access.obras);
   return (
     <CrmContext.Provider value={{ core, access, logout }}>
       <div
@@ -220,7 +222,7 @@ export default function CrmApp() {
           <PageError key={route}>
             {restricted ? (
               <p className="card p-8 text-t2">
-                Esta área está reservada a administradores.
+                Não tem permissão para abrir esta área. Fale com um administrador.
               </p>
             ) : !pages[pagePath] ? (
               <p className="card p-8 text-t2">

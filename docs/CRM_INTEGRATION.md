@@ -74,3 +74,12 @@ Na Vercel manter o comando `npm run build`, saída `dist` e as variáveis de amb
 A ligação dos formulários, dos imóveis e das contas do website ao Supabase está implementada. Idealista, Imovirtual, Supercasa, Casa Sapo, Meta Ads e Google Ads continuam identificados como **Por configurar**: a importação/publicação nesses serviços exige credenciais, permissões e os contratos/API de cada fornecedor. Não foram simuladas ligações externas nem inseridas credenciais no frontend.
 
 O módulo Comunicações regista o histórico e não envia mensagens por e-mail, SMS ou WhatsApp. O módulo Campanhas permite registar custos/resultados e relacionar contactos com campanhas. O envio existente de notificações de pedidos de imóveis mantém o endpoint e o fornecedor originais.
+
+## Projetos e Pica Ponto
+
+- `/crm/projetos` e `/crm/ponto` só aparecem a administradores e à função `administrativo` (`crm_access().obras`).
+- `/pica-ponto` é uma página separada (`pica-ponto.html`, `src/ponto`), instalável no telemóvel. O trabalhador entra com Google, pede acesso e fica com a função `trabalhador` depois de aprovado.
+- As horas calculam-se sempre na base de dados (funções `ponto_*`). As picagens nunca se alteram: corrigem-se com acertos, que têm autor e motivo.
+- A localização é um único ponto, pedido ao carregar num botão, e é facultativa. As coordenadas são apagadas ao fim de `crm_settings.pica_ponto.guardar_coordenadas_dias`; `gps: false` desliga a recolha.
+- Sem rede, a picagem fica numa fila no telemóvel e é enviada mais tarde com o mesmo identificador.
+- Ordem de publicação: primeiro as migrações `20270101004821` e `20270101004936`, depois o site. Entre as duas coisas, a lista de contas da gestão de utilizadores fica incompleta.

@@ -19,7 +19,7 @@ const schema = JSON.parse(
     "utf8",
   ),
 );
-test("all 16 adapted CRM pages render with linked PostgreSQL records", async () => {
+test("all 19 adapted CRM pages render with linked PostgreSQL records", async () => {
   const db = await setup();
   const vite = await createServer({
     server: { middlewareMode: true, hmr: { server: createHttpServer() } },
@@ -58,6 +58,12 @@ test("all 16 adapted CRM pages render with linked PostgreSQL records", async () 
       "insert into public.crm_documents(name,entity_type,entity_id) values('Documento de teste','imovel',$1)",
       [property.id],
     );
+    const project = (
+      await db.query(
+        "insert into public.crm_projects(name,address,property_id) values('Obra de teste','Braga',$1) returning id",
+        [property.id],
+      )
+    ).rows[0];
     const entries = await Promise.all(
       Object.entries(schema).map(async ([entity, s]) => [
         entity,
@@ -82,19 +88,23 @@ test("all 16 adapted CRM pages render with linked PostgreSQL records", async () 
     const emptyCore = makeCore(
       Object.fromEntries(Object.keys(schema).map((k) => [k, []])),
     );
-    assert.equal(pages.length, 16);
+    assert.equal(pages.length, 19);
     for (const file of pages) {
       const { default: Page } = await vite.ssrLoadModule(
         "/" + file.replaceAll("\\", "/"),
       );
-      const id = file.includes("leads") ? contact.id : property.id;
+      const id = file.includes("leads")
+        ? contact.id
+        : file.includes("projetos")
+          ? project.id
+          : property.id;
       const html = renderToString(
         React.createElement(
           CrmContext.Provider,
           {
             value: {
               core,
-              access: { allowed: true, admin: true },
+              access: { allowed: true, admin: true, obras: true },
               logout() {},
             },
           },
@@ -109,7 +119,7 @@ test("all 16 adapted CRM pages render with linked PostgreSQL records", async () 
             {
               value: {
                 core: emptyCore,
-                access: { allowed: true, admin: true },
+                access: { allowed: true, admin: true, obras: true },
                 logout() {},
               },
             },

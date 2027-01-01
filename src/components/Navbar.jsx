@@ -10,7 +10,8 @@ const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-  const { user, userRole, logout, isAdmin, isConfigurator, isSeller } = useAuth();
+  const { user, userRole, logout, isAdmin, isConfigurator, isSeller, isOffice, isWorker } = useAuth();
+  const hasPanel = isAdmin || isConfigurator || isSeller || isOffice || isWorker;
 
   // Handle scroll effect
   useEffect(() => {
@@ -93,11 +94,14 @@ const Navbar = () => {
     if (role === 'configurator' || role === 'configurador') return { text: 'Configurador', color: 'bg-purple-100 text-purple-700', icon: 'fa-crown' };
     if (role === 'admin') return { text: 'Admin', color: 'bg-blue-100 text-blue-700', icon: 'fa-shield-halved' };
     if (role === 'seller' || role === 'vendedor') return { text: 'Vendedor', color: 'bg-green-100 text-green-700', icon: 'fa-briefcase' };
+    if (role === 'administrativo') return { text: 'Administrativo', color: 'bg-amber-100 text-amber-700', icon: 'fa-clipboard-list' };
+    if (role === 'trabalhador') return { text: 'Trabalhador', color: 'bg-orange-100 text-orange-700', icon: 'fa-helmet-safety' };
     return { text: 'Utilizador', color: 'bg-gray-100 text-gray-700', icon: 'fa-user' };
   };
 
   const adminMenuItems = [
-    ...((isAdmin || isConfigurator || isSeller) ? [{ href: '/crm', label: 'CRM Trata', icon: 'fa-chart-line', color: 'text-emerald-500', bgColor: 'bg-emerald-50', description: 'Leads, negócios e agenda comercial' }] : []),
+    ...(isWorker ? [{ href: '/pica-ponto', label: 'Pica Ponto', icon: 'fa-clock', color: 'text-emerald-500', bgColor: 'bg-emerald-50', description: 'Entrada, pausas e saída' }] : []),
+    ...((isAdmin || isConfigurator || isSeller || isOffice) ? [{ href: '/crm', label: 'CRM Trata', icon: 'fa-chart-line', color: 'text-emerald-500', bgColor: 'bg-emerald-50', description: 'Leads, negócios e agenda comercial' }] : []),
     ...((isAdmin || isConfigurator) ? [{ href: '/user-management', label: 'Gerir Utilizadores', icon: 'fa-users-gear', color: 'text-purple-500', bgColor: 'bg-purple-50', description: 'Funções e permissões' }] : []),
     ...((isAdmin || isConfigurator || isSeller) ? [{ href: '/property-management', label: 'Gerir Imóveis', icon: 'fa-building', color: 'text-emerald-500', bgColor: 'bg-emerald-50', description: 'Propriedades e listagens' }] : []),
     ...((isAdmin || isConfigurator || isSeller) ? [{ href: '/messages', label: 'Mensagens', icon: 'fa-inbox', color: 'text-blue-500', bgColor: 'bg-blue-50', description: 'Caixa de entrada' }] : []),
@@ -148,7 +152,7 @@ const Navbar = () => {
               {/* Dark Mode Toggle */}
               <DarkModeToggle />
               {/* Admin Panel Button - Desktop */}
-              {(isAdmin || isConfigurator || isSeller) && (
+              {hasPanel && (
                 <div className="relative admin-menu-container">
                   <button
                     onClick={() => setIsAdminMenuOpen(!isAdminMenuOpen)}
@@ -236,7 +240,7 @@ const Navbar = () => {
                       alt={user.name}
                       className="w-10 h-10 rounded-xl border-2 border-emerald-200 group-hover:border-emerald-400 transition-colors object-cover"
                     />
-                    {(isAdmin || isConfigurator || isSeller) && (
+                    {hasPanel && (
                       <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white flex items-center justify-center">
                         <i className="fa-solid fa-check text-[8px] text-white"></i>
                       </span>
@@ -343,7 +347,7 @@ const Navbar = () => {
             </div>
 
             {/* Admin Section - Mobile */}
-            {(isAdmin || isConfigurator || isSeller) && (
+            {hasPanel && (
               <div className="px-4 py-4 border-t border-gray-100">
                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2 flex items-center gap-2">
                   Área de Gestão

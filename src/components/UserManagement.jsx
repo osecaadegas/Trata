@@ -54,12 +54,14 @@ const UserManagement = ({ onClose }) => {
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
       
+      const { data: { session } } = await supabase.auth.getSession();
+      
       const response = await fetch(
         `${supabaseUrl}/rest/v1/users?select=*&order=created_at.desc`,
         {
           headers: {
             'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseKey}`,
+            'Authorization': `Bearer ${session?.access_token || supabaseKey}`,
             'Content-Type': 'application/json'
           }
         }
@@ -139,6 +141,10 @@ const UserManagement = ({ onClose }) => {
         return 'bg-blue-100 text-blue-700 border-blue-200';
       case 'seller':
         return 'bg-green-100 text-green-700 border-green-200';
+      case 'administrativo':
+        return 'bg-amber-100 text-amber-700 border-amber-200';
+      case 'trabalhador':
+        return 'bg-orange-100 text-orange-700 border-orange-200';
       default:
         return 'bg-gray-100 text-gray-700 border-gray-200';
     }
@@ -152,6 +158,10 @@ const UserManagement = ({ onClose }) => {
         return 'fa-shield-halved';
       case 'seller':
         return 'fa-briefcase';
+      case 'administrativo':
+        return 'fa-clipboard-list';
+      case 'trabalhador':
+        return 'fa-helmet-safety';
       default:
         return 'fa-user';
     }
@@ -279,6 +289,8 @@ const UserManagement = ({ onClose }) => {
               <option value="configurator">Configurador</option>
               <option value="admin">Administrador</option>
               <option value="seller">Vendedor</option>
+              <option value="administrativo">Administrativo</option>
+              <option value="trabalhador">Trabalhador</option>
               <option value="user">Utilizador</option>
             </select>
           </div>
@@ -362,6 +374,8 @@ const UserManagement = ({ onClose }) => {
                             {user.role === 'configurator' && 'Configurador'}
                             {user.role === 'admin' && 'Administrador'}
                             {user.role === 'seller' && 'Vendedor'}
+                            {user.role === 'administrativo' && 'Administrativo'}
+                            {user.role === 'trabalhador' && 'Trabalhador'}
                             {user.role === 'user' && 'Utilizador'}
                           </span>
                         </td>
@@ -381,6 +395,8 @@ const UserManagement = ({ onClose }) => {
                               className="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <option value="user">Utilizador</option>
+                              <option value="trabalhador">Trabalhador</option>
+                              <option value="administrativo">Administrativo</option>
                               <option value="seller">Vendedor</option>
                               <option value="admin">Administrador</option>
                               {(isConfigurator || isAdmin) && <option value="configurator">Configurador</option>}
@@ -473,6 +489,8 @@ const UserManagement = ({ onClose }) => {
                       {selectedUser.role === 'configurator' && 'Configurador'}
                       {selectedUser.role === 'admin' && 'Administrador'}
                       {selectedUser.role === 'seller' && 'Vendedor'}
+                      {selectedUser.role === 'administrativo' && 'Administrativo'}
+                      {selectedUser.role === 'trabalhador' && 'Trabalhador'}
                       {selectedUser.role === 'user' && 'Utilizador'}
                     </span>
                   </div>

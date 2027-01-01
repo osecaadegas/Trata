@@ -12,7 +12,8 @@ export type EntityKey =
   | "valuations"
   | "notifications"
   | "users"
-  | "settings";
+  | "settings"
+  | "projects";
 
 export type Field = {
   name: string;
@@ -790,4 +791,11 @@ export const noteFields = (o: Opt): Field[] => [
   { name: "subject", label: "Título da nota", required: true, span: 2 },
   { name: "channel", label: "Canal", type: "select", options: CHANNELS },
   { name: "body", label: "Nota", type: "textarea", span: 3 },
+];
+
+export const PROJECT_STATUSES: FieldOption[] = [
+  { value: "planeado", label: "Planeado" },
+  { value: "em_curso", label: "Em curso" },
+  { value: "pausado", label: "Pausado" },
+  { value: "concluido", label: "Concluído" },
 ];

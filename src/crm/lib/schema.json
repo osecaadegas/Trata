@@ -1870,5 +1870,153 @@
         "random": false
       }
     }
+  },
+  "projects": {
+    "table": "crm_projects",
+    "columns": {
+      "id": {
+        "name": "id",
+        "kind": "uuid",
+        "required": true,
+        "primary": true,
+        "unique": false,
+        "now": false,
+        "random": true
+      },
+      "name": {
+        "name": "name",
+        "kind": "text",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "status": {
+        "name": "status",
+        "kind": "enum",
+        "values": [
+          "planeado",
+          "em_curso",
+          "pausado",
+          "concluido"
+        ],
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": "em_curso"
+      },
+      "propertyId": {
+        "name": "property_id",
+        "kind": "uuid",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "clientName": {
+        "name": "client_name",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "address": {
+        "name": "address",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "latitude": {
+        "name": "latitude",
+        "kind": "numeric",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "longitude": {
+        "name": "longitude",
+        "kind": "numeric",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "radiusM": {
+        "name": "radius_m",
+        "kind": "integer",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false,
+        "default": 200
+      },
+      "startDate": {
+        "name": "start_date",
+        "kind": "date",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "endDate": {
+        "name": "end_date",
+        "kind": "date",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "budget": {
+        "name": "budget",
+        "kind": "numeric",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "description": {
+        "name": "description",
+        "kind": "text",
+        "required": false,
+        "primary": false,
+        "unique": false,
+        "now": false,
+        "random": false
+      },
+      "createdAt": {
+        "name": "created_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      },
+      "updatedAt": {
+        "name": "updated_at",
+        "kind": "timestamp",
+        "required": true,
+        "primary": false,
+        "unique": false,
+        "now": true,
+        "random": false
+      }
+    }
   }
 }

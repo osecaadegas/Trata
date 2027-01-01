@@ -18,6 +18,7 @@ import {
   IconCalendar,
   IconChart,
   IconCheck,
+  IconClock,
   IconDashboard,
   IconDoc,
   IconGear,
@@ -33,6 +34,7 @@ import {
   IconPlus,
   IconSearch,
   IconStar,
+  IconTarget,
   IconTeam,
   IconUsers,
   IconX,
@@ -162,6 +164,13 @@ export function CrmShell({
       ],
     },
     {
+      title: "Obras",
+      items: [
+        { href: "/crm/projetos", label: "Projetos", icon: <IconTarget /> },
+        { href: "/crm/ponto", label: "Pica Ponto", icon: <IconClock /> },
+      ],
+    },
+    {
       title: "Crescimento",
       items: [
         { href: "/crm/campanhas", label: "Marketing", icon: <IconMegaphone /> },
@@ -170,6 +179,11 @@ export function CrmShell({
       ],
     },
   ];
+
+  const visible = (href: string) =>
+    ["/crm/projetos", "/crm/ponto"].includes(href)
+      ? access.obras
+      : access.admin || !["/crm/equipa", "/crm/configuracoes"].includes(href);
 
   const loadNotes = useCallback(async () => {
     try {
@@ -215,18 +229,14 @@ export function CrmShell({
         </div>
 
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-          {groups.map((g) => (
+          {groups.filter((g) => g.items.some((it) => visible(it.href))).map((g) => (
             <div key={g.title}>
               <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-t5">
                 {g.title}
               </p>
               <ul className="space-y-0.5">
                 {g.items
-                  .filter(
-                    (it) =>
-                      access.admin ||
-                      !["/crm/equipa", "/crm/configuracoes"].includes(it.href),
-                  )
+                  .filter((it) => visible(it.href))
                   .map((it) => {
                     const active =
                       it.href === "/crm"
@@ -302,7 +312,7 @@ export function CrmShell({
               <p className="truncate text-xs font-semibold text-t1">
                 {userName}
               </p>
-              <p className="truncate text-[10.5px] text-t4">Equipa comercial</p>
+              <p className="truncate text-[10.5px] text-t4">{access.obras && !access.admin ? "Administração" : "Equipa comercial"}</p>
             </div>
           </div>
         </div>

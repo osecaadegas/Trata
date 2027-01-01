@@ -4,6 +4,7 @@
   ],
   "rewrites": [
     { "source": "/pedregais/", "destination": "/pedregais/index.html" },
+    { "source": "/pica-ponto", "destination": "/pica-ponto.html" },
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"

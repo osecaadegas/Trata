@@ -315,6 +315,23 @@ export type Notification = {
   read: boolean;
   createdAt: Date;
 };
+export type Project = {
+  id: string;
+  name: string;
+  status: "planeado" | "em_curso" | "pausado" | "concluido";
+  propertyId: string | null;
+  clientName: string | null;
+  address: string | null;
+  latitude: string | null;
+  longitude: string | null;
+  radiusM: number;
+  startDate: string | null;
+  endDate: string | null;
+  budget: string | null;
+  description: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
 export type Setting = {
   id: string;
   key: string;

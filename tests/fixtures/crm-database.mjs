@@ -15,6 +15,10 @@ create table public.users(id uuid primary key,email text not null unique,name te
 insert into public.users(id,email,name,role) values('${ADMIN}','admin@example.test','Admin','admin'),('${SELLER}','seller@example.test','Seller','seller'),('${CUSTOMER}','customer@example.test','Customer','user');
 grant select,insert,update on public.users to authenticated;
 grant select on public.users to anon;
+create function public.test_is_admin() returns boolean language sql stable security definer as $$ select exists(select 1 from public.users where id=auth.uid() and role in ('admin','configurador','configurator')) $$;
+create policy "Users can update own data" on public.users for update to authenticated using(auth.uid()=id) with check(auth.uid()=id);
+create policy "Full update for admins" on public.users for update to authenticated using(public.test_is_admin() or id=auth.uid());
+create policy "Users can insert own data" on public.users for insert to authenticated with check(auth.uid()=id);
 create table public.properties(id uuid primary key default gen_random_uuid(),title text not null,description text,location text,neighborhood text,price numeric,price_type text default 'sale',property_type text,condition text default 'new',bedrooms integer,bathrooms integer,area_sqm integer,lot_area_sqm integer,year_built integer,energy_rating text,features text[],images text[],virtual_tour_url text,video_url text,status text default 'available',featured boolean default false,created_by uuid references public.users(id),seller_id uuid references public.users(id),created_at timestamptz default now(),updated_at timestamptz default now());
 alter table public.properties enable row level security;
 grant select,insert,update,delete on public.properties to anon,authenticated;
@@ -38,7 +42,7 @@ export async function setup() {
   const db = new PGlite();
   await db.exec(fixture);
   await db.exec(migration);
-  for (const suffix of ['_add_inquiry_privacy_consent.sql', '_hydrate_web_leads_and_sales_alerts.sql']) {
+  for (const suffix of ['_add_inquiry_privacy_consent.sql', '_hydrate_web_leads_and_sales_alerts.sql', '_projetos_e_pica_ponto.sql', '_proteger_contas.sql']) {
     const file = fs.readdirSync(new URL('../../supabase/migrations/', import.meta.url)).find(f => f.endsWith(suffix));
     if (file) await db.exec(fs.readFileSync(new URL('../../supabase/migrations/' + file, import.meta.url), 'utf8'));
   }

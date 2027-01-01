@@ -16,6 +16,7 @@ const orders: Record<string, string> = {
   valuations: "requested_at",
   notifications: "created_at",
   settings: "key",
+  projects: "created_at",
 };
 export async function listEntity(entity: string) {
   const spec = model[entity];
@@ -37,9 +38,11 @@ export async function listEntity(entity: string) {
   }
   return all;
 }
-export async function loadCore() {
+export async function loadCore(obras = false) {
   const entries = await Promise.all(
-    Object.keys(model).map(async (entity) => [
+    Object.keys(model)
+      .filter((entity) => obras || entity !== "projects")
+      .map(async (entity) => [
       entity,
       await listEntity(entity),
     ]),
@@ -94,5 +97,5 @@ export async function accessCrm() {
     throw new Error(
       "Não foi possível verificar o acesso ao CRM. " + error.message,
     );
-  return data as { allowed: boolean; admin: boolean };
+  return data as { allowed: boolean; admin: boolean; obras?: boolean };
 }

@@ -18,6 +18,15 @@ export const AuthProvider = ({ children }) => {
   const roleUserId = useRef(null);
 
   const clearOAuthCallbackUrl = () => {
+    // Quem começou a entrar no Pica Ponto volta para lá depois do login.
+    const pontoLogin = Number(localStorage.getItem('pica-ponto:login'));
+    if (pontoLogin) {
+      localStorage.removeItem('pica-ponto:login');
+      if (Date.now() - pontoLogin < 15 * 60 * 1000) {
+        window.location.replace('/pica-ponto');
+        return;
+      }
+    }
     const callbackPattern = /(access_token|refresh_token|error|error_code|type)=/;
     if (callbackPattern.test(window.location.hash) || callbackPattern.test(window.location.pathname)) {
       window.history.replaceState(null, '', '/');
@@ -194,6 +203,9 @@ export const AuthProvider = ({ children }) => {
   const isConfigurator = normalizedRole === 'configurator' || normalizedRole === 'configurador';
   const isSeller = ['vendedor', 'seller', 'admin', 'configurator', 'configurador'].includes(normalizedRole);
 
+  const isOffice = normalizedRole === 'administrativo';
+  const isWorker = normalizedRole === 'trabalhador';
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -203,6 +215,8 @@ export const AuthProvider = ({ children }) => {
       isAdmin,
       isConfigurator,
       isSeller,
+      isOffice,
+      isWorker,
       refreshUser: () => supabase.auth.getSession().then(({ data: { session } }) => {
         if (session?.user) loadUserWithRole(session.user);
       })

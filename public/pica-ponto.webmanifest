@@ -1,0 +1,18 @@
+{
+  "id": "/pica-ponto",
+  "name": "Pica Ponto",
+  "short_name": "Pica Ponto",
+  "description": "Marcar entrada, pausas e saída nas obras.",
+  "lang": "pt-PT",
+  "start_url": "/pica-ponto",
+  "scope": "/pica-ponto",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "/pica-ponto-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pica-ponto-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/pica-ponto-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

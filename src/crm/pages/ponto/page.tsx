@@ -1,0 +1,186 @@
+import { useState, type FormEvent } from "react";
+import { useRouter } from "@crm/lib/navigation";
+import { api, toast } from "@crm/lib/client";
+import { csvText } from "@crm/lib/records.mjs";
+import { useCrm } from "@crm/lib/context";
+import { KIND, LOCATION, clock, hm, parseDuration, ponto, thisMonth, usePonto } from "@crm/lib/ponto";
+import { Badge, EmptyState, PageHeader, SectionCard, StatCard } from "@crm/components/ui";
+import { Modal } from "@crm/components/forms";
+import { IconClock, IconDownload, IconPin, IconTeam } from "@crm/components/icons";
+
+const dayLabel = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("pt-PT", { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" });
+
+function download(name: string, rows: Record<string, unknown>[]) {
+  const url = URL.createObjectURL(new Blob([csvText(rows)], { type: "text/csv;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export default function PontoPage({ core }: { core: any; params?: any; searchParams?: any }) {
+  const { access } = useCrm();
+  const router = useRouter();
+  const [month, setMonth] = useState(thisMonth());
+  const [open, setOpen] = useState<any>(null);
+  const { data: team, error } = usePonto("team", { p_month: month + "-01" });
+  const workers: any[] = team?.workers || [];
+  const pending = workers.filter((w) => w.status === "pendente");
+  const listed = workers.filter((w) => w.status === "ativo" || (w.status === "inativo" && w.worked + w.adjusted !== 0));
+  const working = workers.filter((w) => w.status === "ativo" && w.now.state !== "fora");
+  const alerts = listed.reduce((s, w) => s + w.missing + w.outside, 0);
+  const setting = core.settings?.find((s: any) => s.key === "pica_ponto");
+  const act = async (fn: () => Promise<unknown>, ok: string) => {
+    try { await fn(); toast(ok); router.refresh(); } catch (e) { toast((e as Error).message, "err"); }
+  };
+  const toggleGps = () => {
+    const gps = !setting.value.gps;
+    if (!window.confirm(gps ? "Ligar o registo da localização em cada picagem?" : "Desligar a localização? As picagens passam a guardar só a hora.")) return;
+    act(() => api("settings", { method: "PATCH", id: setting.id, body: { value: { ...setting.value, gps } } }), gps ? "Localização ligada." : "Localização desligada.");
+  };
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Pica Ponto"
+        subtitle="Quem está a trabalhar, as horas do mês e os acertos."
+        icon={<IconClock />}
+        actions={<>
+          <input aria-label="Mês" type="month" className="field !w-auto" value={month} max={thisMonth()} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+          <button type="button" className="btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-sm" disabled={!listed.length}
+            onClick={() => download(`horas-${month}.csv`, listed.map((w) => ({ Trabalhador: w.name, Empresa: w.company || "", "Horas marcadas": hm(w.worked), Acertos: hm(w.adjusted), Total: hm(w.worked + w.adjusted), "Total em horas": ((w.worked + w.adjusted) / 60).toFixed(2).replace(".", ","), "Saídas em falta": w.missing })))}>
+            <IconDownload width={15} height={15} /> Exportar
+          </button>
+        </>}
+      />
+      {error && <p role="alert" className="card p-4 text-sm text-red-200">{error}</p>}
+      {pending.length > 0 && (
+        <SectionCard title="À espera da sua aprovação" subtitle="Confirme que conhece a pessoa antes de aprovar.">
+          <ul className="divide-y divide-line/60">{pending.map((w) => <Pending key={w.id} worker={w} act={act} />)}</ul>
+        </SectionCard>
+      )}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="A trabalhar agora" value={String(working.length)} hint={working.filter((w) => w.now.state === "pausa").length + " em pausa"} icon={<IconTeam />} />
+        <StatCard label="Horas do mês" value={hm(listed.reduce((s, w) => s + w.worked + w.adjusted, 0))} icon={<IconClock />} color="#14b8a6" />
+        <StatCard label="Por conferir" value={String(alerts)} hint="Saídas em falta ou longe da obra" icon={<IconPin />} color={alerts ? "#f59e0b" : "#7cfa27"} />
+        <StatCard label="Trabalhadores ativos" value={String(workers.filter((w) => w.status === "ativo").length)} icon={<IconTeam />} color="#3b82f6" />
+      </div>
+      <SectionCard title="Horas por trabalhador" subtitle="Carregue num nome para ver os dias e acertar horas." bodyClass="!p-0">
+        {listed.length === 0 ? (
+          <div className="p-5"><EmptyState icon={<IconTeam />} title={team ? "Ainda não há trabalhadores" : "A carregar…"} hint={team ? "O trabalhador abre /pica-ponto no telemóvel, entra com a conta Google e pede acesso. O pedido aparece aqui." : undefined} /></div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead><tr className="text-left text-[11px] uppercase tracking-wide text-t4">{["Trabalhador", "Agora", "Marcadas", "Acertos", "Total", "Por conferir"].map((h) => <th key={h} className="px-5 py-3 font-semibold">{h}</th>)}</tr></thead>
+              <tbody>
+                {listed.map((w) => (
+                  <tr key={w.id} className="table-row border-t border-line/60 text-t2">
+                    <td className="px-5 py-3"><button type="button" className="text-left font-semibold text-accent" onClick={() => setOpen(w)}>{w.name}</button><p className="text-xs text-t4">{w.company || "Empresa por indicar"}</p></td>
+                    <td className="px-5 py-3">{w.status !== "ativo" ? "Desligado" : w.now.state === "fora" ? <span className="text-t4">Fora de serviço</span> : <><b className="text-t1">{w.now.state === "pausa" ? "Em pausa" : "A trabalhar"}</b><p className="text-xs text-t4">{w.now.project} · desde as {clock(w.now.last_at)}</p></>}</td>
+                    <td className="px-5 py-3">{hm(w.worked)}</td>
+                    <td className="px-5 py-3">{w.adjusted ? (w.adjusted > 0 ? "+" : "") + hm(w.adjusted) : "—"}</td>
+                    <td className="px-5 py-3 font-bold text-t1">{hm(w.worked + w.adjusted)}</td>
+                    <td className="px-5 py-3"><div className="flex flex-wrap gap-1">
+                      {w.missing > 0 && <Badge size="sm" cls="bg-danger/15 text-[#fca5a5]" label={`${w.missing} sem saída`} />}
+                      {w.outside > 0 && <Badge size="sm" cls="bg-danger/15 text-[#fca5a5]" label={`${w.outside} longe da obra`} />}
+                      {w.no_location > 0 && <Badge size="sm" cls="bg-warn/15 text-[#fcd34d]" label={`${w.no_location} sem localização`} />}
+                    </div></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </SectionCard>
+      {access.admin && setting && (
+        <SectionCard title="Localização nas picagens" action={<button type="button" className="btn-ghost px-3 py-1.5 text-xs" onClick={toggleGps}>{setting.value.gps ? "Desligar" : "Ligar"}</button>}>
+          <p className="text-sm text-t3">{setting.value.gps ? `Ligada. Regista um ponto em cada picagem e apaga as coordenadas exatas ao fim de ${setting.value.guardar_coordenadas_dias || 30} dias.` : "Desligada. As picagens guardam só a hora e a obra."}</p>
+        </SectionCard>
+      )}
+      {open && <WorkerMonth worker={open} month={month} projects={core.projects || []} act={act} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+
+function Pending({ worker, act }: { worker: any; act: any }) {
+  const [name, setName] = useState(worker.name);
+  const [company, setCompany] = useState("");
+  const set = (status: string, ok: string) => act(() => ponto("set_worker", { p_worker: worker.id, p_status: status, p_name: name, p_company: company }), ok);
+  return (
+    <li className="grid items-end gap-3 py-3 sm:grid-cols-[1fr_1fr_auto]">
+      <div><label className="label" htmlFor={"n" + worker.id}>Nome</label><input id={"n" + worker.id} className="field" value={name} onChange={(e) => setName(e.target.value)} /><p className="mt-1 text-xs text-t4">{worker.email}</p></div>
+      <div className="sm:mb-5"><label className="label" htmlFor={"c" + worker.id}>Empresa que o emprega</label><input id={"c" + worker.id} className="field" value={company} onChange={(e) => setCompany(e.target.value)} /></div>
+      <div className="flex gap-2 sm:mb-5"><button type="button" className="btn-primary px-4 py-2 text-sm" onClick={() => set("ativo", "Trabalhador aprovado. Falta escolher a obra dele em Projetos.")}>Aprovar</button><button type="button" className="btn-ghost px-4 py-2 text-sm" onClick={() => set("inativo", "Pedido recusado.")}>Recusar</button></div>
+    </li>
+  );
+}
+
+export function WorkerMonth({ worker, month, projects, act, onClose, initial = null }: any) {
+  const { data, error, reload } = usePonto("worker_month", { p_worker: worker.id, p_month: month + "-01" }, initial);
+  const [adjust, setAdjust] = useState<string | null>(null);
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Lisbon" });
+  const run = async (fn: () => Promise<unknown>, ok: string) => { await act(fn, ok); reload(); };
+  return (
+    <Modal open wide onClose={onClose} title={worker.name} subtitle={data ? `${hm(data.total)} no mês: ${hm(data.worked)} marcadas e ${data.adjusted > 0 ? "+" : ""}${hm(data.adjusted)} de acertos` : undefined}>
+      {error && <p role="alert" className="mb-3 text-sm text-red-200">{error}</p>}
+      <div className="mb-4 flex flex-wrap justify-between gap-2">
+        <button type="button" className="btn-primary px-3.5 py-2 text-sm" onClick={() => setAdjust(month === thisMonth() ? today : month + "-01")}>Acertar horas</button>
+        <button type="button" className="btn-ghost px-3 py-2 text-xs" onClick={() => window.confirm(worker.status === "ativo" ? "Desligar este trabalhador? Deixa de poder picar o ponto. As horas ficam guardadas." : "Voltar a ligar este trabalhador?") && run(async () => { await ponto("set_worker", { p_worker: worker.id, p_status: worker.status === "ativo" ? "inativo" : "ativo" }); onClose(); }, "Guardado.")}>{worker.status === "ativo" ? "Desligar trabalhador" : "Ligar trabalhador"}</button>
+      </div>
+      {adjust && <AdjustForm key={adjust} worker={worker} day={adjust} max={today} projects={projects} onCancel={() => setAdjust(null)} onSave={(args: any) => run(async () => { await ponto("adjust", args); setAdjust(null); }, "Horas acertadas. O trabalhador vê este acerto.")} />}
+      {!data && !error && <p className="text-sm text-t3">A carregar…</p>}
+      {data?.days.length === 0 && <p className="text-sm text-t3">Sem horas neste mês.</p>}
+      <div className="space-y-3">
+        {data?.days.map((d: any) => (
+          <section key={d.day} className="rounded-xl border border-line p-4">
+            <div className="flex items-center justify-between gap-3">
+              <h4 className="text-sm font-semibold text-t1">{dayLabel(d.day)}</h4>
+              <div className="flex items-center gap-3"><b className="text-t1">{hm(d.total)}</b><button type="button" className="text-xs text-accent" onClick={() => setAdjust(d.day)}>Acertar</button></div>
+            </div>
+            {d.missing && <p className="mt-2 text-xs text-[#fca5a5]">Falta a saída. As horas desde a última entrada não contam até as acertar.</p>}
+            <ul className="mt-2 space-y-1.5 text-sm text-t2">
+              {d.punches.map((p: any) => (
+                <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <time className="font-semibold text-t1">{clock(p.at)}</time><span>{KIND[p.kind]}</span><span className="text-t4">{p.project}</span>
+                  <Badge size="sm" cls={LOCATION[p.location_status].cls} label={LOCATION[p.location_status].label + (p.distance_m != null && p.location_status !== "na_obra" ? ` (${p.distance_m >= 1000 ? (p.distance_m / 1000).toFixed(1).replace(".", ",") + " km" : p.distance_m + " m"})` : "")} />
+                  {p.lat != null && <a className="text-xs text-accent" target="_blank" rel="noreferrer" href={`https://www.google.com/maps?q=${p.lat},${p.lng}`}>{Number(p.lat).toFixed(5)}, {Number(p.lng).toFixed(5)}</a>}
+                  {p.offline && <Badge size="sm" label="Sem rede, hora do telemóvel" />}
+                </li>
+              ))}
+              {d.adjustments.map((a: any) => (
+                <li key={a.id} className={"flex flex-wrap items-center gap-x-3 " + (a.voided ? "text-t4 line-through" : "")}>
+                  <b>Acerto {a.minutes > 0 ? "+" : ""}{hm(a.minutes)}</b><span>{a.reason}</span><span className="text-xs text-t4">{a.by} · {a.project}</span>
+                  {!a.voided && <button type="button" className="text-xs text-accent" onClick={() => window.confirm("Anular este acerto?") && run(() => ponto("void_adjustment", { p_id: a.id }), "Acerto anulado.")}>Anular</button>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+function AdjustForm({ worker, day, max, projects, onSave, onCancel }: any) {
+  const mine = projects.filter((p: any) => worker.project_ids.includes(p.id));
+  const options = mine.length ? mine : projects;
+  const [v, setV] = useState({ day, sign: "1", time: "", project: options[0]?.id || "", reason: "" });
+  const [error, setError] = useState("");
+  const set = (k: string) => (e: any) => setV((s) => ({ ...s, [k]: e.target.value }));
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const minutes = parseDuration(v.time);
+    if (!minutes) return setError("Escreva as horas assim: 1:30");
+    setError("");
+    onSave({ p_worker: worker.id, p_project: v.project, p_day: v.day, p_minutes: minutes * Number(v.sign), p_reason: v.reason });
+  };
+  return (
+    <form method="post" onSubmit={submit} className="mb-4 grid gap-3 rounded-xl border border-accent/40 p-4 sm:grid-cols-4">
+      <div><label className="label" htmlFor="ad-sign">O que fazer</label><select id="ad-sign" className="field" value={v.sign} onChange={set("sign")}><option value="1">Adicionar</option><option value="-1">Retirar</option></select></div>
+      <div><label className="label" htmlFor="ad-time">Horas</label><input id="ad-time" className="field" placeholder="1:30" value={v.time} onChange={set("time")} required /></div>
+      <div><label className="label" htmlFor="ad-day">Dia</label><input id="ad-day" type="date" className="field" value={v.day} max={max} onChange={set("day")} required /></div>
+      <div><label className="label" htmlFor="ad-project">Obra</label><select id="ad-project" className="field" value={v.project} onChange={set("project")} required>{options.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+      <div className="sm:col-span-4"><label className="label" htmlFor="ad-reason">Motivo (o trabalhador vê)</label><input id="ad-reason" className="field" value={v.reason} onChange={set("reason")} required minLength={3} placeholder="Ex.: esqueceu-se de marcar a saída às 17:00" /></div>
+      {error && <p role="alert" className="text-sm text-red-200 sm:col-span-4">{error}</p>}
+      <div className="flex justify-end gap-2 sm:col-span-4"><button type="button" className="btn-ghost px-4 py-2 text-sm" onClick={onCancel}>Cancelar</button><button type="submit" className="btn-primary px-4 py-2 text-sm">Guardar acerto</button></div>
+    </form>
+  );
+}
